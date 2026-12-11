@@ -33,7 +33,7 @@ const recordings = readdirSync(recDir)
   .map((n) => JSON.parse(readFileSync(join(recDir, n), "utf8")));
 
 test("recordings are complete genuine runs with consistent totals", () => {
-  assert.ok(recordings.length >= 3, "at least A, B and C recorded");
+  assert.ok(recordings.some((r) => r.options.experiment === "normal") && recordings.some((r) => r.options.experiment === "degraded"), "A and B recorded");
   for (const r of recordings) {
     const t = r.totals;
     assert.ok(t && r.answer, r.id + " completed");
@@ -69,7 +69,7 @@ test("traces from Tempo join the runtime and the MCP server", () => {
 test("lib/demo-data.json points at existing recordings", () => {
   const data = JSON.parse(read("lib/demo-data.json"));
   const ids = new Set(recordings.map((r) => r.id));
-  for (const k of ["normal", "degraded", "code"]) assert.ok(data.runs[k] && ids.has(data.runs[k].id), k);
+  for (const k of ["normal", "degraded"]) assert.ok(data.runs[k] && ids.has(data.runs[k].id), k);
   assert.ok(ids.has(data.trace.id));
 });
 
@@ -96,5 +96,25 @@ test("public deployment is replay-only and live runs are same-origin", () => {
 test("no secrets committed", () => {
   for (const f of [".env", ".env.local"]) {
     if (existsSync(join(root, f))) assert.match(read(".gitignore"), /\.env/);
+  }
+});
+
+test("every tool call is traceable: JSON-RPC id and traceparent of the same trace", () => {
+  for (const r of recordings) {
+    assert.ok(!("codeMode" in r.options) || r.options.codeMode === false, r.id + " no Code Mode runs");
+    for (const e of r.events.filter((x) => x.type === "tool.start")) {
+      assert.ok(e.rpcId, r.id + " rpc id for " + e.name);
+      assert.match(e.traceparent, new RegExp("^00-" + r.traceId + "-[0-9a-f]{16}-0[01]$"), r.id + " traceparent in the run's trace");
+    }
+    if (r.spansSource === "tempo") {
+      const serverIds = new Set(r.spans.filter((s) => s.service === "inspector-mcp-server" && s.name.startsWith("tools/call")).map((s) => String(s.attributes["jsonrpc.request.id"])));
+      for (const e of r.events.filter((x) => x.type === "tool.start")) assert.ok(serverIds.has(e.rpcId), r.id + " MCP server span for request " + e.rpcId);
+    }
+  }
+});
+
+test("Code Mode is gone from the talk and the demo", () => {
+  for (const f of ["lib/slides.ts", "components/slides.tsx", "components/inspector.tsx", "agent-inspector/src/mcp/server.ts", "agent-inspector/src/runtime/run.ts", "README.md"]) {
+    assert.doesNotMatch(read(f), /code.?mode|codeMode/i, f);
   }
 });
