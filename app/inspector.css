@@ -1,8 +1,10 @@
 /* ═══════════ Agent Inspector ═══════════
-   Monochrome. One accent (red) is reserved for the problem: the artificial delay and the throttled service.
+   Same colour code as the slides: blue = model inference, amber = CPU work (runtime, MCP server),
+   green = external systems (Kubernetes API, Prometheus), red = problems (the artificial delay).
    .dark inverts the page the same way the slides do. */
 .inspector-root {
   --ink: #111; --t2: #4d4d4d; --t3: #8a8a8a; --line: #e6e6e6; --soft: #f6f6f6; --acc: #b91c1c;
+  --gpu: #1d4ed8; --gpu-tint: #eff4ff; --gpu-line: #bfd0fb; --cpu: #b45309; --cpu-2: #e3a23f; --cpu-tint: #fff8eb; --ext: #047857; --ext-tint: #ecfaf3;
   --sans: "RoundHog", -apple-system, BlinkMacSystemFont, Inter, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --mono: "Source Code Pro", ui-monospace, SFMono-Regular, Menlo, monospace;
   min-height: 100vh; background: #fff; color: var(--ink); font-family: var(--sans);
@@ -64,7 +66,10 @@ html:has(.inspector-root.dark) { background: #111; }
 .ia-step:hover { background: var(--soft); }
 .ia-step.sel { border-color: var(--ink); background: #fff; }
 .ia-step-n { flex-shrink: 0; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-family: var(--mono); color: var(--t2); border: 1px solid var(--line); margin-top: 1px; }
-.ia-step.think .ia-step-n { background: var(--ink); color: #fff; border-color: var(--ink); }
+.ia-step.think .ia-step-n { background: var(--gpu); color: #fff; border-color: var(--gpu); }
+.ia-step.act .ia-step-n { background: var(--cpu-tint); color: var(--cpu); border-color: var(--cpu-2); }
+.ia-step.think .ia-step-top b { color: var(--gpu); }
+.ia-step.act .ia-step-top b { color: var(--cpu); }
 .ia-step-body { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
 .ia-step-top { display: flex; justify-content: space-between; gap: 8px; font-size: 11.5px; color: var(--t3); }
 .ia-step-top b { font-weight: 600; letter-spacing: 0.07em; color: var(--t2); }
@@ -95,12 +100,12 @@ html:has(.inspector-root.dark) { background: #111; }
 .ia-split-legend em { grid-column: 2; font-style: normal; font-size: 11.5px; color: var(--t3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ia-counts { display: flex; flex-direction: column; gap: 6px; }
 .ia-counts b { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
-i.model { background: var(--ink); }
-i.tool { background: #8c8c8c; }
+i.model { background: var(--gpu); }
+i.tool { background: var(--cpu); }
 i.tool.inj, i.injected { background: repeating-linear-gradient(135deg, var(--acc) 0 3px, #f3d0d0 3px 6px); }
 i.other { background: #d6d6d6; }
-i.server { background: #bdbdbd; }
-i.kube { background: #fff; box-shadow: inset 0 0 0 1.5px #8c8c8c; }
+i.server { background: var(--cpu-2); }
+i.kube { background: var(--ext); }
 i.proto { background: #e6e6e6; }
 
 /* trace */
@@ -124,10 +129,10 @@ i.proto { background: #e6e6e6; }
 .ia-row-track { position: relative; height: 100%; margin-right: 56px; }
 .ia-bar { position: absolute; top: 8px; height: 9px; border-radius: 2px; overflow: hidden; }
 .ia-bar.root { top: 11px; height: 3px; background: var(--ink); }
-.ia-bar.model { background: var(--ink); }
-.ia-bar.tool { background: #8c8c8c; }
-.ia-bar.server { background: #bdbdbd; }
-.ia-bar.kube, .ia-bar.prom { background: #fff; box-shadow: inset 0 0 0 1.5px #8c8c8c; }
+.ia-bar.model { background: var(--gpu); }
+.ia-bar.tool { background: var(--cpu); }
+.ia-bar.server { background: var(--cpu-2); }
+.ia-bar.kube, .ia-bar.prom { background: var(--ext); }
 .ia-bar.proto { background: #e0e0e0; }
 .ia-bar.live { opacity: 0.6; }
 .ia-bar-inj { position: absolute; right: 0; top: 0; bottom: 0; background: repeating-linear-gradient(135deg, var(--acc) 0 3px, #f3d0d0 3px 6px); }
@@ -158,8 +163,8 @@ i.proto { background: #e6e6e6; }
 .ia-tools li { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; border-bottom: 1px solid var(--line); font-size: 12.5px; }
 .ia-tools li span { color: var(--t3); flex-shrink: 0; }
 .ia-tok-bar { display: flex; height: 10px; border-radius: 2px; overflow: hidden; gap: 2px; margin-bottom: 6px; }
-.ia-tok-bar .cached { background: #bdbdbd; display: block; }
-.ia-tok-bar .fresh { background: var(--ink); display: block; }
+.ia-tok-bar .cached { background: var(--gpu-line); display: block; }
+.ia-tok-bar .fresh { background: var(--gpu); display: block; }
 .ia-cmp { display: flex; flex-direction: column; gap: 6px; }
 .ia-cmp-row { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 10px; row-gap: 3px; align-items: center; text-align: left; padding: 7px 8px; border-radius: 8px; border: 1px solid transparent; }
 .ia-cmp-row:hover { background: var(--soft); }
