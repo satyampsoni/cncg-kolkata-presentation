@@ -1,0 +1,27 @@
+{
+  "name": "@talk/agent-inspector",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Agent Inspector: a read-only Kubernetes troubleshooting agent, its MCP server and OpenTelemetry instrumentation.",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node --env-file-if-exists=../.env.local dist/runtime/server.js",
+    "mcp": "node dist/mcp/server.js",
+    "record": "node --env-file-if-exists=../.env.local dist/runtime/record.js",
+    "test": "node --test dist/**/*.test.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "@opentelemetry/api": "1.10.0",
+    "@opentelemetry/core": "3.1.2",
+    "@opentelemetry/exporter-trace-otlp-http": "0.302.0",
+    "@opentelemetry/resources": "3.1.2",
+    "@opentelemetry/sdk-trace": "3.1.2",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.9.3"
+  }
+}
