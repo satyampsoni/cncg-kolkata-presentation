@@ -13,7 +13,7 @@ cncg-kolkata-presentation/
 ├─ lib/slides.ts             slide list, durations and full speaker notes with sources
 ├─ lib/demo-data.json        numbers and trace shown on slides 15 and 16 (generated from recordings)
 ├─ agent-inspector/          agent runtime + MCP server (separate package, never deployed to Vercel)
-│  ├─ src/mcp/               MCP server, read-only tools, Code Mode sandbox, fault injection
+│  ├─ src/mcp/               MCP server, read-only tools, fault injection
 │  ├─ src/runtime/           agent runtime, model providers, MCP proxy, Tempo/Prometheus readers
 │  └─ recordings/            genuine runs used by Replay (pinned.json = the runs quoted in the notes)
 ├─ k8s/                      kind config, demo workload, observability stack, RBAC, setup.sh
@@ -52,7 +52,7 @@ The presenter window stays in sync through `BroadcastChannel`. Put it on your la
 
 Speaker notes for every slide (in `lib/slides.ts`) contain: the concept, what to say, technical depth, how to operate the slide, a question for the audience, the transition, and sources. Planned durations add up to about 29 minutes, including a 5-minute demo.
 
-**Agent Inspector keys:** `1`/`2`/`3` pick experiment A/B/C, `Enter` run, `Esc` stop, `L`/`R` live/replay, `T` theme.
+**Agent Inspector keys:** `1`/`2` pick experiment A/B, `Enter` run, `Esc` stop, `↑`/`↓` step through the agent loop, `L`/`R` live/replay, `T` theme.
 
 ## The live demo
 
@@ -94,9 +94,19 @@ Give the load generator about 2 minutes after setup, so p95 latency and throttli
 |---|---|---|
 | **A · Normal** | nothing | where the time goes: model requests vs MCP tools vs runtime |
 | **B · Degraded MCP** | the MCP server sleeps `FAULT_DELAY_MS` (default 5000) inside `query_prometheus`. The delay is **artificial** and labelled everywhere: UI badge, `demo.injected_delay_ms` span attribute, `fault_injection.delay` span event | same model, same question, slower agent; parallel tool calls overlap the delay |
-| **C · Code Mode** (optional) | the MCP server exposes one tool, `run_inspection_script`; the model writes a script that calls the tools next to the data | fewer MCP round trips and tokens, but not automatically faster |
 
-Recorded results (pinned, 10 Dec 2026): **A** 8.09 s (model 6.82 s, 6 MCP calls); **B** 12.45 s (model 6.61 s, tools 5.01 s; three parallel Prometheus queries, 3 × 5 s injected); **C** 9.24 s (model 8.39 s, 1 MCP call running 8 operations).
+Recorded results (11 Dec 2026, three runs each, the medians are pinned): **A** 8.0 / **8.6** / 10.2 s, pinned 8.63 s (model 6.92 s, tools 1 ms on the critical path, 5 MCP calls, 7,071 input tokens); **B** 12.5 / **12.8** / 13.9 s, pinned 12.82 s (model 7.09 s, tools 5.01 s; three parallel Prometheus queries, 3 × 5 s injected). Model time ranged from 6.7 to 8.4 s across all six runs.
+
+### What the Inspector shows
+
+The screen follows the talk, so every concept on the slides can be pointed at in a real run:
+
+| Column | What it is | Slides |
+|---|---|---|
+| **Agent loop** | the run as steps: discover → think (model request) → act (tool calls) → think → answer. `↑`/`↓` walks through them | 4, 7 |
+| **Where the time went** | end to end split into model requests (API latency, not GPU time), MCP tools on the critical path, runtime and protocol | 8, 9, 10 |
+| **Distributed trace** | the OpenTelemetry trace: runtime spans, MCP server spans and the Kubernetes API / Prometheus calls behind them, joined by W3C traceparent. Replays reveal the recorded spans at their real timing; live runs draw the runtime's steps as they happen and swap in the full trace from Tempo at the end | 12, 15 |
+| **Step detail** | for a model request: input/cached/output tokens and how much the context grew from tool results. For a tool call: the exact JSON-RPC request (id, arguments, `_meta.traceparent`), where its milliseconds went (network, MCP server, Kubernetes API or Prometheus, artificial delay) and the result that went back to the model. For the run: the cluster metrics and A vs B | 3, 6, 11, 13 |
 
 ### How it is wired
 
@@ -123,10 +133,9 @@ Recorded results (pinned, 10 Dec 2026): **A** 8.09 s (model 6.82 s, 6 MCP calls)
 The brief: *do not expose credentials, unrestricted Kubernetes API access or administrative operations through the public application; use read-only RBAC.*
 
 - **Read-only RBAC.** ServiceAccount `inspector-mcp` has ClusterRole `inspector-readonly` with `get`/`list`/`watch` on pods, pods/log, events, services, deployments and replicasets. It has no secrets, no configmaps, no exec and no write verbs. The role is bound **only in namespace `shop`** by a RoleBinding. The tools also enforce a namespace allow-list (`ALLOWED_NAMESPACES=shop`).
-- **No Kubernetes access from the web app.** The Next.js app never holds a kubeconfig or token. Its API route can only: read recordings from disk, report status, and (in live mode) ask the local runtime to run one of three fixed experiments. The question, tools and namespace are fixed server-side.
+- **No Kubernetes access from the web app.** The Next.js app never holds a kubeconfig or token. Its API route can only: read recordings from disk, report status, and (in live mode) ask the local runtime to run one of two fixed experiments. The question, tools and namespace are fixed server-side.
 - **Live mode is off on public deployments.** It is enabled only under `next dev` or with `INSPECTOR_LIVE=1`, and never on Vercel. Live requests must be same-origin; `INSPECTOR_TOKEN` adds a bearer token between the route and the runtime. The runtime and MCP server bind to 127.0.0.1 (the MCP NodePort is mapped to loopback only).
 - **Bounded tools.** Log tails ≤ 200 lines (≤ 25 returned), ≤ 20 Prometheus series, a fault delay of at most 15 s that can only be enabled by an env flag on the server.
-- **Code Mode uses `node:vm`, which is not a security boundary.** It is kept small for the demo, with a 40-call budget, a 20 s timeout, no string code generation and no Node globals (tested in `agent-inspector/src/mcp/safety.test.ts`). The real boundaries are the RBAC and the namespace allow-list. In production use a real isolate: V8 isolates, QuickJS/WebAssembly, gVisor or Firecracker.
 - The MCP server container runs as non-root with a read-only root filesystem, all capabilities dropped and no privilege escalation.
 
 ## Model configuration
@@ -153,7 +162,7 @@ Set in `.env.local` (read by the runtime and `npm run record`):
 ## Recording and replay
 
 ```bash
-npm run record -- normal degraded code   # three genuine runs into agent-inspector/recordings/
+npm run record -- normal degraded        # genuine runs into agent-inspector/recordings/
 node scripts/sync-recordings.mjs         # refresh lib/demo-data.json (slides 15 and 16)
 ```
 
@@ -171,7 +180,7 @@ No environment variables are needed. The API route ships `agent-inspector/record
 ## Tests
 
 ```bash
-npm test            # deck + recordings + RBAC/security checks, then the agent's sandbox tests
+npm test            # deck + recordings + RBAC/security checks, then the MCP server's namespace guard tests
 npm run typecheck
 npm run build
 ```
@@ -179,7 +188,7 @@ npm run build
 ## Conference checklist
 
 **The day before**
-- [ ] `npm run cluster:up`, wait 2 minutes, run A, B and C live once (this also warms images and Tempo).
+- [ ] `npm run cluster:up`, wait 2 minutes, run A and B live once (this also warms images and Tempo).
 - [ ] If numbers change much, re-record, update `pinned.json`, run `sync-recordings` and update the notes.
 - [ ] Deploy the replay-only deck and open the hosted URL on a second device as a fallback.
 - [ ] Check the presenter window, timer and theme on the venue resolution (the deck scales a 1600×900 canvas).

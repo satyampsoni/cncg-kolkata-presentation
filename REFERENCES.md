@@ -8,11 +8,12 @@ Maturity labels used on slide 18: **Production** (available in projects today), 
 
 | What | Where | Notes |
 |---|---|---|
-| Experiment A/B/C totals (slides 15, 16, Agent Inspector) | `agent-inspector/recordings/*.json`, pinned in `recordings/pinned.json` | Genuine runs on 10 Dec 2026: kind cluster, Claude Sonnet via the Claude Code CLI. Model time is client-measured **API latency**, not GPU time. |
+| Experiment A/B totals (slides 15, 16, Agent Inspector) | `agent-inspector/recordings/*.json`, pinned in `recordings/pinned.json` | Genuine runs on 11 Dec 2026, three per experiment, medians pinned: kind cluster, Claude Sonnet via the Claude Code CLI. Model time is client-measured **API latency**, not GPU time. |
+| Token growth between model requests (slide 11) | the pinned run A | Input, cache-read and output tokens per request as reported by the API. |
 | Trace on slide 15 | same recording (Experiment B) | Spans fetched back from Tempo. The 5 s delay is **artificial**, injected by the MCP server and recorded as `demo.injected_delay_ms`. |
 | Checkout latency and throttling | Prometheus in the demo cluster | Induced on purpose: 100m CPU limit, `k8s/manifests/10-shop.yaml`. Measured checkout p95 ≈ 0.95 s with ~100% of CFS periods throttled; payments p95 ≈ 10 ms. |
 
-Illustrative (not measured) values: token IDs (slide 3), the GPU/CPU timeline proportions (slide 8), the latency simulator (slide 9), the Amdahl example (slide 10), Code Mode token estimates (slide 11), and the capacities in slides 13 and 14. Each is labelled on its slide.
+Illustrative (not measured) values: token IDs (slide 3), the GPU/CPU timeline proportions (slide 8), the latency simulator (slide 9), the Amdahl example (slide 10), and the capacities in slides 13 and 14. Each is labelled on its slide.
 
 ## Model Context Protocol (slides 5, 6, 15, 19)
 
@@ -80,10 +81,10 @@ Illustrative (not measured) values: token IDs (slide 3), the GPU/CPU timeline pr
 | Patel et al., *Splitwise: Efficient generative LLM inference using phase splitting* | ISCA 2024 | https://arxiv.org/abs/2311.18677 and https://doi.org/10.1109/ISCA59077.2024.00019 |
 | Zhong et al., *DistServe: Disaggregating Prefill and Decoding for Goodput-optimized Large Language Model Serving* | OSDI 2024 | https://arxiv.org/abs/2401.09670 |
 
-## Programmable tool execution (slide 11; status: Emerging)
+## Context and prompt caching (slide 11)
 
-- Cloudflare, "Code Mode: the better way to use MCP" (Kenton Varda and Sunil Pai, 26 Sep 2025). https://blog.cloudflare.com/code-mode/
-- Anthropic, "Code execution with MCP: Building more efficient agents" (4 Nov 2025). Its example goes from 150,000 to 2,000 tokens, a 98.7% saving. https://www.anthropic.com/engineering/code-execution-with-mcp
+- Anthropic, prompt caching: `total_input_tokens = cache_read_input_tokens + cache_creation_input_tokens + input_tokens`; cache hits are billed at a fraction of the base input price. https://platform.claude.com/docs/en/build-with-claude/prompt-caching
+- MCP specification, tools: tool results are returned to the client, which passes them to the model. https://modelcontextprotocol.io/specification/2026-07-28/server/tools
 
 ## Agents and Amdahl's Law (slides 4, 10)
 
