@@ -3,7 +3,6 @@ export type Experiment = "normal" | "degraded";
 export interface RunOptions {
   question: string;
   experiment: Experiment;
-  codeMode: boolean;
 }
 
 export interface Usage {
@@ -25,11 +24,11 @@ export interface InfraSnapshot {
 
 /** Events streamed to the UI and stored in recordings. t = ms since run start. */
 export type RunEvent =
-  | { type: "run.start"; t: number; runId: string; traceId: string; question: string; experiment: Experiment; codeMode: boolean; provider: string; model: string; faultDelayMs: number; startedAt: string }
+  | { type: "run.start"; t: number; runId: string; traceId: string; question: string; experiment: Experiment; provider: string; model: string; faultDelayMs: number; startedAt: string }
   | { type: "model.start"; t: number; turn: number; startT?: number }
   | { type: "model.end"; t: number; turn: number; startT: number; durationMs: number; usage?: Usage; toolCalls: string[]; text?: string; firstTokenMs?: number }
   | { type: "mcp.discover"; t: number; durationMs: number; tools: string[] }
-  | { type: "tool.start"; t: number; callId: string; name: string; args: unknown }
+  | { type: "tool.start"; t: number; callId: string; name: string; args: unknown; rpcId?: string; traceparent?: string }
   | {
       type: "tool.end";
       t: number;

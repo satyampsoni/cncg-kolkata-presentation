@@ -18,7 +18,6 @@ import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/
 import { SpanKind, SpanStatusCode, trace, type Span } from "@opentelemetry/api";
 import { contextFrom, initTelemetry } from "../telemetry.js";
 import * as tools from "./tools.js";
-import { CODE_MODE_API, runScript } from "./codemode.js";
 import type { Downstream } from "./backends.js";
 
 const PORT = Number(process.env.PORT || 8080);
@@ -72,7 +71,7 @@ interface RequestScope {
 const ro = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 const ns = z.string().describe('Kubernetes namespace. The demo workload runs in "shop".');
 
-function build(scope: RequestScope, codeMode: boolean) {
+function build(scope: RequestScope) {
   const server = new McpServer({ name: "agent-inspector", version: "1.0.0" });
   const ctx = () => ({ tracer, ctx: trace.setSpan(contextFrom({}), scope.span), down: scope.down });
   const injectFault = async () => {
@@ -105,26 +104,6 @@ function build(scope: RequestScope, codeMode: boolean) {
     downstreamCalls: scope.down.calls,
     injectedDelayMs: scope.injectedMs,
   });
-
-  if (codeMode) {
-    server.registerTool(
-      "run_inspection_script",
-      {
-        title: "Run inspection script",
-        description:
-          "Run a short JavaScript (async function body) next to the read-only Kubernetes and Prometheus tools. " +
-          "Use it to call many tools in loops or in parallel and return only a compact summary. " +
-          "Return a value with 'return'. API:\n" + CODE_MODE_API + "\n\n" + tools.METRICS_HELP,
-        inputSchema: { code: z.string().describe("JavaScript async function body. Use await and return.") },
-        annotations: ro,
-      },
-      async ({ code }) =>
-        wrap("run_inspection_script", () =>
-          runScript(ctx(), code, { beforePrometheus: injectFault, onCall: (n) => scope.span.addEvent("script.tool_call", { "gen_ai.tool.name": n }) }),
-        )(),
-    );
-    return server;
-  }
 
   server.registerTool(
     "list_deployments",
@@ -243,7 +222,7 @@ http
     };
     const t0 = performance.now();
     inflight++;
-    const server = build(scope, url.searchParams.get("mode") === "code" || req.headers["x-inspector-mode"] === "code");
+    const server = build(scope);
     const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
     res.on("close", () => {
       inflight--;

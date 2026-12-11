@@ -56,7 +56,6 @@ export class Run {
         "gen_ai.agent.name": "agent-inspector",
         "gen_ai.conversation.id": this.id,
         "demo.experiment": options.experiment,
-        "demo.code_mode": options.codeMode,
       },
     });
     this.traceId = this.root.spanContext().traceId;
@@ -119,13 +118,12 @@ export class Run {
     const startedAt = this.now();
     if (toolName) {
       callId = String(++this.toolCalls);
-      this.emit({ type: "tool.start", callId, name: toolName, args: message.params?.arguments ?? {} });
+      this.emit({ type: "tool.start", callId, name: toolName, args: message.params?.arguments ?? {}, rpcId: message.id === undefined ? undefined : String(message.id), traceparent: carrier.traceparent });
     }
     const t = performance.now();
     const fault = toolName && this.options.experiment === "degraded" ? String(config.faultDelayMs) : undefined;
     try {
-      const url = config.mcpUrl + (this.options.codeMode ? "?mode=code" : "");
-      const res = await fetch(url, {
+      const res = await fetch(config.mcpUrl, {
         method: "POST",
         headers: {
           "content-type": "application/json",

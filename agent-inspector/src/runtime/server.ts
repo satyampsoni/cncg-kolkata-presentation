@@ -2,7 +2,7 @@
  * Agent Inspector runtime: runs the troubleshooting agent and streams what happens.
  *
  *   GET  /status              provider, model and which backends are reachable
- *   POST /run                 { experiment: "normal" | "degraded", codeMode?: boolean } -> text/event-stream of RunEvents
+ *   POST /run                 { experiment: "normal" | "degraded" } -> text/event-stream of RunEvents
  *   POST /mcp-proxy/:runId    the MCP endpoint the agent's MCP client talks to (traced, forwarded to the MCP server)
  *   GET  /recordings          summaries of saved runs
  *   GET  /recordings/:id      one saved run
@@ -33,8 +33,8 @@ async function reachable(url: string) {
   }
 }
 
-export async function startRun(experiment: Experiment, codeMode: boolean, onEvent?: (e: unknown) => void, signal?: AbortSignal) {
-  const run = new Run(telemetry, { question: QUESTION, experiment, codeMode }, config.provider);
+export async function startRun(experiment: Experiment, onEvent?: (e: unknown) => void, signal?: AbortSignal) {
+  const run = new Run(telemetry, { question: QUESTION, experiment }, config.provider);
   runs.set(run.id, run);
   if (onEvent) run.listeners.add(onEvent);
   run.model = config.provider === "claude-code" ? "claude-" + config.claudeModel : config.openai.model;
@@ -45,7 +45,6 @@ export async function startRun(experiment: Experiment, codeMode: boolean, onEven
     traceId: run.traceId,
     question: QUESTION,
     experiment,
-    codeMode,
     provider: config.provider === "claude-code" ? "Claude Code CLI (Anthropic API)" : config.openai.providerName,
     model: run.model,
     faultDelayMs: experiment === "degraded" ? config.faultDelayMs : 0,
@@ -130,7 +129,7 @@ const server = http.createServer(async (req, res) => {
       const abort = new AbortController();
       res.on("close", () => abort.abort());
       try {
-        const rec = await startRun(experiment, !!input.codeMode, send, abort.signal);
+        const rec = await startRun(experiment, send, abort.signal);
         send({ type: "recording", id: rec.id, spans: rec.spans, spansSource: rec.spansSource, notes: rec.notes });
       } catch {
         // run.error already streamed

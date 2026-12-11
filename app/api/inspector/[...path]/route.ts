@@ -100,7 +100,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ path: stri
   if (!LIVE_ENABLED) return json({ error: "Live runs are disabled on this deployment. Use replay." }, 403);
   if (!sameOrigin(req)) return json({ error: "cross-origin request refused" }, 403);
   const input = await req.json().catch(() => ({}));
-  const body = JSON.stringify({ experiment: input.experiment === "degraded" ? "degraded" : "normal", codeMode: input.codeMode === true });
+  const body = JSON.stringify({ experiment: input.experiment === "degraded" ? "degraded" : "normal" });
   let upstream: Response;
   try {
     upstream = await runtime("/run", { method: "POST", body, headers: { "content-type": "application/json" }, signal: req.signal });

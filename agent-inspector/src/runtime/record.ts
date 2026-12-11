@@ -1,5 +1,5 @@
 /**
- * Record genuine runs for the replay mode:  npm run record -- normal degraded code
+ * Record genuine runs for the replay mode:  npm run record -- normal degraded
  * Each run is saved to agent-inspector/recordings/<id>.json with its events, totals and the full
  * distributed trace fetched back from Tempo.
  */
@@ -10,10 +10,9 @@ const plan = process.argv.slice(2).length ? process.argv.slice(2) : ["normal", "
 server.listen(config.port, "127.0.0.1", async () => {
   for (const step of plan) {
     const experiment = step === "degraded" ? "degraded" : "normal";
-    const codeMode = step === "code";
     process.stdout.write("\n▶ " + step + " … ");
     try {
-      const rec = await startRun(experiment, codeMode, (e: any) => {
+      const rec = await startRun(experiment, (e: any) => {
         if (e.type === "tool.end") process.stdout.write(e.name + "(" + e.durationMs + "ms) ");
         if (e.type === "model.end") process.stdout.write("[model " + e.durationMs + "ms] ");
       });
