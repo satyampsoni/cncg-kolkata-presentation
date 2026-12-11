@@ -12,7 +12,7 @@ let pinned = {};
 try {
   pinned = JSON.parse(await readFile(join(dir, "pinned.json"), "utf8"));
 } catch {}
-const key = (r) => (r.options.codeMode ? "code" : r.options.experiment);
+const key = (r) => r.options.experiment;
 const pick = (k) => all.find((r) => r.id === pinned[k]) || all.filter((r) => key(r) === k).sort((a, b) => b.recordedAt.localeCompare(a.recordedAt))[0];
 const summary = (r) =>
   r && {
@@ -22,13 +22,13 @@ const summary = (r) =>
     provider: r.provider,
     totals: r.totals,
     faultDelayMs: r.events.find((e) => e.type === "run.start")?.faultDelayMs || 0,
-    toolCalls: r.events.filter((e) => e.type === "tool.end").map((e) => ({ name: e.name, durationMs: e.durationMs, injectedDelayMs: e.injectedDelayMs || 0 })),
+    toolCalls: r.events.filter((e) => e.type === "tool.end").map((e) => ({ name: e.name, durationMs: e.durationMs, injectedDelayMs: e.injectedDelayMs || 0, resultBytes: e.resultBytes })),
     modelTurns: r.events.filter((e) => e.type === "model.end").map((e) => ({ turn: e.turn, durationMs: e.durationMs, usage: e.usage })),
     answer: r.answer,
     spansSource: r.spansSource,
     infra: r.infraBefore,
   };
-const runs = { normal: summary(pick("normal")), degraded: summary(pick("degraded")), code: summary(pick("code")) };
+const runs = { normal: summary(pick("normal")), degraded: summary(pick("degraded")) };
 const traceRun = pick("degraded") || pick("normal");
 const out = { generatedAt: new Date().toISOString(), runs, trace: traceRun ? { id: traceRun.id, experiment: key(traceRun), spans: traceRun.spans, totals: traceRun.totals } : null };
 await writeFile(join(process.cwd(), "lib", "demo-data.json"), JSON.stringify(out, null, 1));

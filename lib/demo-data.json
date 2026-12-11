@@ -1,142 +1,62 @@
 {
- "generatedAt": "2026-12-10T07:09:14.588Z",
+ "generatedAt": "2026-12-11T02:07:26.861Z",
  "runs": {
   "normal": {
-   "id": "33dfada8-9164-4c67-905e-cb314f3baf2e",
-   "recordedAt": "2026-12-10T07:06:03.674Z",
+   "id": "eca97e19-992f-4dd5-83b2-7f5aa33395af",
+   "recordedAt": "2026-12-11T01:59:00.052Z",
    "model": "claude-sonnet-5-5",
    "provider": "claude-code",
    "totals": {
-    "e2eMs": 8087,
-    "modelMs": 6822,
-    "toolMs": 18,
-    "toolBusyMs": 109,
-    "otherMs": 1247,
+    "e2eMs": 8631,
+    "modelMs": 6917,
+    "toolMs": 1,
+    "toolBusyMs": 58,
+    "otherMs": 1713,
     "modelRequests": 2,
-    "inputTokens": 8363,
-    "outputTokens": 936,
+    "inputTokens": 7071,
+    "outputTokens": 860,
     "cachedInputTokens": 4611,
-    "toolCalls": 6,
+    "toolCalls": 5,
     "injectedDelayMs": 0,
-    "intermediateBytesToModel": 6346
+    "intermediateBytesToModel": 3497
    },
    "faultDelayMs": 0,
    "toolCalls": [
     {
-     "name": "list_pods",
-     "durationMs": 35,
-     "injectedDelayMs": 0
-    },
-    {
      "name": "list_deployments",
-     "durationMs": 12,
-     "injectedDelayMs": 0
+     "durationMs": 22,
+     "injectedDelayMs": 0,
+     "resultBytes": 831
+    },
+    {
+     "name": "list_pods",
+     "durationMs": 10,
+     "injectedDelayMs": 0,
+     "resultBytes": 1509
     },
     {
      "name": "query_prometheus",
-     "durationMs": 12,
-     "injectedDelayMs": 0
+     "durationMs": 10,
+     "injectedDelayMs": 0,
+     "resultBytes": 203
     },
     {
      "name": "query_prometheus",
-     "durationMs": 18,
-     "injectedDelayMs": 0
+     "durationMs": 7,
+     "injectedDelayMs": 0,
+     "resultBytes": 359
     },
     {
      "name": "query_prometheus",
-     "durationMs": 12,
-     "injectedDelayMs": 0
-    },
-    {
-     "name": "get_events",
-     "durationMs": 18,
-     "injectedDelayMs": 0
+     "durationMs": 7,
+     "injectedDelayMs": 0,
+     "resultBytes": 595
     }
    ],
    "modelTurns": [
     {
      "turn": 1,
-     "durationMs": 3031,
-     "usage": {
-      "inputTokens": 2493,
-      "outputTokens": 489,
-      "cachedInputTokens": 2120
-     }
-    },
-    {
-     "turn": 2,
-     "durationMs": 3791,
-     "usage": {
-      "inputTokens": 5870,
-      "outputTokens": 447,
-      "cachedInputTokens": 2491
-     }
-    }
-   ],
-   "answer": "**Diagnosis:** Checkout is CPU-throttled by its 100m CPU limit. Throttling blocks the Node.js event loop, which causes the high latency.\n\n**Evidence:**\n- **Latency (Prometheus):** p95 latency is 0.95 s for checkout and 0.0095 s for payments.\n- **Throttling (Prometheus):** The CFS throttled-period ratio is 1.0 on `checkout-…rgl79` and 0.99 on `checkout-…6vv49`. Payments is at 0 and loadgen at 0.004.\n- **Event loop (Prometheus):** The p99 event-loop delay is 0.80 s and 0.64 s on the two checkout pods. It is 0.013 s on payments.\n- **Limits (list_deployments):** Checkout has a CPU request and limit of 100m. Payments has a 500m limit, and the pods are otherwise identical.\n- **Events:** There are no OOM kills and no restarts. The only warning is a single readiness-probe failure at startup, so this isn't a crash or memory problem.\n\n**Suggested fix:**\n- Raise the checkout CPU limit to about 500m and the request to about 250m. You could also remove the CPU limit. Then check that the throttling ratio drops.\n- If load keeps growing, add checkout replicas or an HPA.",
-   "spansSource": "tempo",
-   "infra": {
-    "at": "2026-12-10T07:06:03.693Z",
-    "checkoutP95Ms": 955,
-    "paymentsP95Ms": 9.5,
-    "checkoutRps": 29,
-    "checkoutThrottledPct": 100,
-    "checkoutCpuCores": 0.186,
-    "checkoutCpuLimitCores": 0.2,
-    "mcpServerCpuCores": 0
-   }
-  },
-  "degraded": {
-   "id": "e110aabe-4610-48b8-ba7f-eccd7b0bbe28",
-   "recordedAt": "2026-12-10T07:06:13.287Z",
-   "model": "claude-sonnet-5-5",
-   "provider": "claude-code",
-   "totals": {
-    "e2eMs": 12448,
-    "modelMs": 6610,
-    "toolMs": 5007,
-    "toolBusyMs": 5851,
-    "otherMs": 831,
-    "modelRequests": 2,
-    "inputTokens": 7069,
-    "outputTokens": 864,
-    "cachedInputTokens": 4611,
-    "toolCalls": 5,
-    "injectedDelayMs": 15000,
-    "intermediateBytesToModel": 3494
-   },
-   "faultDelayMs": 5000,
-   "toolCalls": [
-    {
-     "name": "list_deployments",
-     "durationMs": 16,
-     "injectedDelayMs": 0
-    },
-    {
-     "name": "list_pods",
-     "durationMs": 8,
-     "injectedDelayMs": 0
-    },
-    {
-     "name": "query_prometheus",
-     "durationMs": 5030,
-     "injectedDelayMs": 5000
-    },
-    {
-     "name": "query_prometheus",
-     "durationMs": 5014,
-     "injectedDelayMs": 5000
-    },
-    {
-     "name": "query_prometheus",
-     "durationMs": 5010,
-     "injectedDelayMs": 5000
-    }
-   ],
-   "modelTurns": [
-    {
-     "turn": 1,
-     "durationMs": 2863,
+     "durationMs": 3265,
      "usage": {
       "inputTokens": 2493,
       "outputTokens": 434,
@@ -145,145 +65,152 @@
     },
     {
      "turn": 2,
-     "durationMs": 3748,
+     "durationMs": 3652,
      "usage": {
-      "inputTokens": 4576,
-      "outputTokens": 430,
+      "inputTokens": 4578,
+      "outputTokens": 426,
       "cachedInputTokens": 2491
      }
     }
    ],
-   "answer": "**Diagnosis:** Checkout is being CPU-throttled by its 100m CPU limit, which blocks the Node.js event loop and drives up latency.\n\n**Evidence:**\n- Checkout p95 latency is 0.953s. Payments p95 is 0.0095s (`query_prometheus`).\n- CFS throttling is 99.7% of periods on `checkout-5ddbdfdcb-6vv49` and 100% on `checkout-5ddbdfdcb-rgl79`. Payments shows 0 (`query_prometheus`).\n- Event loop delay p99 is 0.90s and 0.80s on the two checkout pods, against 0.012s on payments (`query_prometheus`).\n- Both checkout replicas have a CPU limit of 100m, with requests also at 100m. Payments has a 500m limit (`list_deployments`).\n- The pods show 0 restarts and are Ready. This points to CPU starvation and rules out crashes. I didn't check events or logs.\n\n**Suggested fix:**\n- Raise the checkout CPU limit to about 500m, matching payments. Alternatively, remove the CPU limit and keep a realistic request.\n- If load keeps growing, add checkout replicas or an HPA. Then re-check that throttling and event loop delay fall.",
+   "answer": "**Diagnosis:** Checkout is CPU-throttled by its 100m CPU limit, which stalls the Node.js event loop and drives up request latency.\n\n**Evidence:**\n- Prometheus p95 latency: checkout is 0.969 s and payments is 0.009 s. Payments is healthy, so the slowness is in checkout itself.\n- CFS throttling (Prometheus): the two checkout pods were throttled in 98% and 99.8% of CPU periods. Payments was at 0% and loadgen at about 0.8%.\n- Event loop delay p99 (Prometheus): checkout pods are at 0.70 s and 0.60 s. Payments is at 0.012 s.\n- Deployments (`list_deployments`): checkout has a CPU request and limit of 100m each. Payments has a 500m limit.\n- Pods (`list_pods`): there are no restarts and all pods are Ready, so this isn't a crash or OOM problem.\n\n**Suggested fix:**\n- Raise the checkout CPU limit, for example to 500m with a request of 250m. Alternatively, drop the CPU limit and keep only a request.\n- Scale checkout replicas, or add an HPA, if load stays high. Then check that throttling falls close to 0% and p95 recovers.",
    "spansSource": "tempo",
    "infra": {
-    "at": "2026-12-10T07:06:13.295Z",
-    "checkoutP95Ms": 955,
-    "paymentsP95Ms": 9.6,
-    "checkoutRps": 29,
+    "at": "2026-12-11T01:59:00.075Z",
+    "checkoutP95Ms": 964,
+    "paymentsP95Ms": 9.5,
+    "checkoutRps": 23.8,
     "checkoutThrottledPct": 100,
     "checkoutCpuCores": 0.2,
     "checkoutCpuLimitCores": 0.2,
-    "mcpServerCpuCores": 0.011
+    "mcpServerCpuCores": 0.001
    }
   },
-  "code": {
-   "id": "efcd96e7-1fb1-4a01-a185-65f8e1341551",
-   "recordedAt": "2026-12-10T07:06:27.257Z",
+  "degraded": {
+   "id": "63ae4955-e6bc-404b-8664-abac875d65bb",
+   "recordedAt": "2026-12-11T01:59:42.250Z",
    "model": "claude-sonnet-5-5",
    "provider": "claude-code",
    "totals": {
-    "e2eMs": 9240,
-    "modelMs": 8388,
-    "toolMs": 35,
-    "toolBusyMs": 35,
-    "otherMs": 818,
+    "e2eMs": 12821,
+    "modelMs": 7091,
+    "toolMs": 5007,
+    "toolBusyMs": 5767,
+    "otherMs": 723,
     "modelRequests": 2,
-    "inputTokens": 7373,
-    "outputTokens": 1063,
-    "cachedInputTokens": 2283,
-    "toolCalls": 1,
-    "injectedDelayMs": 0,
-    "intermediateBytesToModel": 4207
+    "inputTokens": 7293,
+    "outputTokens": 840,
+    "cachedInputTokens": 4611,
+    "toolCalls": 5,
+    "injectedDelayMs": 15000,
+    "intermediateBytesToModel": 4059
    },
-   "faultDelayMs": 0,
+   "faultDelayMs": 5000,
    "toolCalls": [
     {
-     "name": "run_inspection_script",
-     "durationMs": 35,
-     "injectedDelayMs": 0
+     "name": "list_deployments",
+     "durationMs": 16,
+     "injectedDelayMs": 0,
+     "resultBytes": 831
+    },
+    {
+     "name": "list_pods",
+     "durationMs": 8,
+     "injectedDelayMs": 0,
+     "resultBytes": 1509
+    },
+    {
+     "name": "query_prometheus",
+     "durationMs": 5014,
+     "injectedDelayMs": 5000,
+     "resultBytes": 203
+    },
+    {
+     "name": "query_prometheus",
+     "durationMs": 5008,
+     "injectedDelayMs": 5000,
+     "resultBytes": 920
+    },
+    {
+     "name": "query_prometheus",
+     "durationMs": 5010,
+     "injectedDelayMs": 5000,
+     "resultBytes": 596
     }
    ],
    "modelTurns": [
     {
      "turn": 1,
-     "durationMs": 3936,
+     "durationMs": 2951,
      "usage": {
-      "inputTokens": 2285,
-      "outputTokens": 607,
-      "cachedInputTokens": 0
+      "inputTokens": 2493,
+      "outputTokens": 417,
+      "cachedInputTokens": 2120
      }
     },
     {
      "turn": 2,
-     "durationMs": 4452,
+     "durationMs": 4140,
      "usage": {
-      "inputTokens": 5088,
-      "outputTokens": 456,
-      "cachedInputTokens": 2283
+      "inputTokens": 4800,
+      "outputTokens": 423,
+      "cachedInputTokens": 2491
      }
     }
    ],
-   "answer": "**Diagnosis:** Checkout is CPU-throttled by its 100m CPU limit, so its Node.js event loop stalls and requests slow down.\n\n**Evidence:**\n- Prometheus p95 latency is 0.95 s for checkout and 0.0095 s for payments. Payments is healthy, so the problem is in checkout itself.\n- Both checkout pods are throttled in about 99–100% of CFS periods (0.999 and 1.0).\n- Both checkout pods use about 0.20 cores (0.1997 and 0.1998). The limit is 0.1 cores (`container_spec_cpu_quota` divided by `container_spec_cpu_period`).\n- Event loop delay p99 is 0.90 s and 0.68 s on the two checkout pods, against 0.012 s on payments.\n- The deployment listing shows checkout with a 100m request and a 100m limit. Payments has a 500m limit and uses only 0.014 cores. All pods are Running with 0 restarts. Load is about 28.7 requests per second.\n\n**Suggested fix:**\n- Raise the checkout CPU limit to roughly 500m, or remove it. Also raise the request to about 250m. Then confirm that throttling and p95 latency drop.\n- If load grows, add checkout replicas or an HPA. Two pods at 100m each can't handle about 29 requests per second.",
+   "answer": "**Diagnosis:** Checkout is being CPU-throttled by its 100m CPU limit. That blocks the Node.js event loop and slows requests.\n\n**Evidence:**\n- Prometheus p95 latency: checkout is **0.96 s**, while payments is **0.0095 s**. Payments is healthy, so the slowdown isn't coming from the downstream service.\n- Prometheus CFS throttling: the checkout containers were throttled in **~100%** of periods (1.0 and 0.999). Payments and loadgen were at ~0–1%.\n- Prometheus event loop delay p99: checkout is **0.60 s and 0.70 s**, against payments at 0.012 s. This is what you'd expect when the CPU quota is exhausted.\n- Deployments and pods: checkout has a CPU request and limit of **100m**, against **500m** for payments and **300m** for loadgen. Both replicas have 0 restarts, so crashes aren't a factor.\n\n**Suggested fix:**\n- Raise the checkout CPU limit, for example to 500m with a request of 250m or more. Alternatively, remove the CPU limit and keep the request.\n- Once that's done, watch the throttle ratio and p95. If load keeps growing, add replicas or an HPA.",
    "spansSource": "tempo",
    "infra": {
-    "at": "2026-12-10T07:06:27.264Z",
-    "checkoutP95Ms": 951,
-    "paymentsP95Ms": 9.6,
-    "checkoutRps": 29.5,
+    "at": "2026-12-11T01:59:42.256Z",
+    "checkoutP95Ms": 963,
+    "paymentsP95Ms": 9.5,
+    "checkoutRps": 24.1,
     "checkoutThrottledPct": 100,
     "checkoutCpuCores": 0.2,
     "checkoutCpuLimitCores": 0.2,
-    "mcpServerCpuCores": 0.015
+    "mcpServerCpuCores": 0.007
    }
   }
  },
  "trace": {
-  "id": "e110aabe-4610-48b8-ba7f-eccd7b0bbe28",
+  "id": "63ae4955-e6bc-404b-8664-abac875d65bb",
   "experiment": "degraded",
   "spans": [
    {
-    "spanId": "470f80521da34d1a",
+    "spanId": "e04b36ecc35f9144",
     "name": "invoke_agent agent-inspector",
     "service": "agent-inspector-runtime",
     "kind": "internal",
     "startMs": 0,
-    "durationMs": 12448,
+    "durationMs": 12821,
     "status": "ok",
     "attributes": {
      "gen_ai.operation.name": "invoke_agent",
      "gen_ai.agent.name": "agent-inspector",
-     "gen_ai.conversation.id": "e110aabe-4610-48b8-ba7f-eccd7b0bbe28",
+     "gen_ai.conversation.id": "63ae4955-e6bc-404b-8664-abac875d65bb",
      "demo.experiment": "degraded",
-     "demo.code_mode": false,
-     "demo.totals.e2eMs": 12448,
-     "demo.totals.modelMs": 6610,
+     "demo.totals.e2eMs": 12821,
+     "demo.totals.modelMs": 7091,
      "demo.totals.toolMs": 5007,
-     "demo.totals.toolBusyMs": 5851,
-     "demo.totals.otherMs": 831,
+     "demo.totals.toolBusyMs": 5767,
+     "demo.totals.otherMs": 723,
      "demo.totals.modelRequests": 2,
-     "demo.totals.inputTokens": 7069,
-     "demo.totals.outputTokens": 864,
+     "demo.totals.inputTokens": 7293,
+     "demo.totals.outputTokens": 840,
      "demo.totals.cachedInputTokens": 4611,
      "demo.totals.toolCalls": 5,
      "demo.totals.injectedDelayMs": 15000,
-     "demo.totals.intermediateBytesToModel": 3494
+     "demo.totals.intermediateBytesToModel": 4059
     }
    },
    {
-    "spanId": "d4a6cef154c6a657",
-    "parentId": "470f80521da34d1a",
-    "name": "server/discover",
-    "service": "agent-inspector-runtime",
-    "kind": "client",
-    "startMs": 228,
-    "durationMs": 10,
-    "status": "ok",
-    "attributes": {
-     "mcp.method.name": "server/discover",
-     "server.address": "127.0.0.1",
-     "server.port": 18080,
-     "network.transport": "tcp",
-     "http.response.status_code": 400
-    }
-   },
-   {
-    "spanId": "66b8dbaee0163397",
-    "parentId": "d4a6cef154c6a657",
+    "spanId": "422bfd7b47df2dd2",
+    "parentId": "bafcf9cc087f62ab",
     "name": "server/discover",
     "service": "inspector-mcp-server",
     "kind": "server",
-    "startMs": 232,
-    "durationMs": 5,
+    "startMs": 145,
+    "durationMs": 9.6,
     "status": "ok",
     "attributes": {
      "mcp.method.name": "server/discover",
@@ -295,30 +222,30 @@
     }
    },
    {
-    "spanId": "12fef5251e6d9ab0",
-    "parentId": "470f80521da34d1a",
-    "name": "initialize",
+    "spanId": "bafcf9cc087f62ab",
+    "parentId": "e04b36ecc35f9144",
+    "name": "server/discover",
     "service": "agent-inspector-runtime",
     "kind": "client",
-    "startMs": 248,
-    "durationMs": 10.5,
+    "startMs": 145,
+    "durationMs": 13.2,
     "status": "ok",
     "attributes": {
-     "mcp.method.name": "initialize",
+     "mcp.method.name": "server/discover",
      "server.address": "127.0.0.1",
      "server.port": 18080,
      "network.transport": "tcp",
-     "http.response.status_code": 200
+     "http.response.status_code": 400
     }
    },
    {
-    "spanId": "0d60f317a6c27297",
-    "parentId": "12fef5251e6d9ab0",
+    "spanId": "28c8a85adeea0563",
+    "parentId": "9456be4d3cf05941",
     "name": "initialize",
     "service": "inspector-mcp-server",
     "kind": "server",
-    "startMs": 251,
-    "durationMs": 6.3,
+    "startMs": 160,
+    "durationMs": 3.5,
     "status": "ok",
     "attributes": {
      "mcp.method.name": "initialize",
@@ -330,30 +257,30 @@
     }
    },
    {
-    "spanId": "8340db1f840d0a32",
-    "parentId": "470f80521da34d1a",
-    "name": "notifications/initialized",
+    "spanId": "9456be4d3cf05941",
+    "parentId": "e04b36ecc35f9144",
+    "name": "initialize",
     "service": "agent-inspector-runtime",
     "kind": "client",
-    "startMs": 260,
-    "durationMs": 3.8,
+    "startMs": 163,
+    "durationMs": 5.4,
     "status": "ok",
     "attributes": {
-     "mcp.method.name": "notifications/initialized",
+     "mcp.method.name": "initialize",
      "server.address": "127.0.0.1",
      "server.port": 18080,
      "network.transport": "tcp",
-     "http.response.status_code": 202
+     "http.response.status_code": 200
     }
    },
    {
-    "spanId": "cc7818cface6998c",
-    "parentId": "8340db1f840d0a32",
+    "spanId": "fc801c15fe1429b8",
+    "parentId": "64ce9b98c586e93b",
     "name": "notifications/initialized",
     "service": "inspector-mcp-server",
     "kind": "server",
-    "startMs": 261,
-    "durationMs": 2.1,
+    "startMs": 167,
+    "durationMs": 1.6,
     "status": "ok",
     "attributes": {
      "mcp.method.name": "notifications/initialized",
@@ -364,30 +291,30 @@
     }
    },
    {
-    "spanId": "4742ae80a46768ce",
-    "parentId": "470f80521da34d1a",
-    "name": "tools/list",
+    "spanId": "64ce9b98c586e93b",
+    "parentId": "e04b36ecc35f9144",
+    "name": "notifications/initialized",
     "service": "agent-inspector-runtime",
     "kind": "client",
-    "startMs": 266,
-    "durationMs": 3.8,
+    "startMs": 169,
+    "durationMs": 3,
     "status": "ok",
     "attributes": {
-     "mcp.method.name": "tools/list",
+     "mcp.method.name": "notifications/initialized",
      "server.address": "127.0.0.1",
      "server.port": 18080,
      "network.transport": "tcp",
-     "http.response.status_code": 200
+     "http.response.status_code": 202
     }
    },
    {
-    "spanId": "80a0a1c0c64a7fd4",
-    "parentId": "4742ae80a46768ce",
+    "spanId": "16e62c28d543767b",
+    "parentId": "65f55d894ce5d3d9",
     "name": "tools/list",
     "service": "inspector-mcp-server",
     "kind": "server",
-    "startMs": 267,
-    "durationMs": 2.6,
+    "startMs": 171,
+    "durationMs": 1.9,
     "status": "ok",
     "attributes": {
      "mcp.method.name": "tools/list",
@@ -399,52 +326,50 @@
     }
    },
    {
-    "spanId": "1214ba22f9c6fea4",
-    "parentId": "470f80521da34d1a",
+    "spanId": "65f55d894ce5d3d9",
+    "parentId": "e04b36ecc35f9144",
+    "name": "tools/list",
+    "service": "agent-inspector-runtime",
+    "kind": "client",
+    "startMs": 174,
+    "durationMs": 3.4,
+    "status": "ok",
+    "attributes": {
+     "mcp.method.name": "tools/list",
+     "server.address": "127.0.0.1",
+     "server.port": 18080,
+     "network.transport": "tcp",
+     "http.response.status_code": 200
+    }
+   },
+   {
+    "spanId": "6af1dd236f06c712",
+    "parentId": "e04b36ecc35f9144",
     "name": "chat claude-sonnet-5-5",
     "service": "agent-inspector-runtime",
     "kind": "client",
-    "startMs": 270,
-    "durationMs": 2862.5,
+    "startMs": 177.8,
+    "durationMs": 2951.2,
     "status": "ok",
     "attributes": {
      "gen_ai.operation.name": "chat",
      "gen_ai.provider.name": "anthropic",
      "gen_ai.request.model": "claude-sonnet-5-5",
      "gen_ai.usage.input_tokens": 2493,
-     "gen_ai.usage.output_tokens": 434,
+     "gen_ai.usage.output_tokens": 417,
      "gen_ai.usage.cache_read.input_tokens": 2120,
      "demo.turn": 1,
      "demo.timing_source": "Claude Code stream events (request sent -> message_stop), measured on the client"
     }
    },
    {
-    "spanId": "d4a1366fada611ba",
-    "parentId": "470f80521da34d1a",
-    "name": "tools/call list_deployments",
-    "service": "agent-inspector-runtime",
-    "kind": "client",
-    "startMs": 1664,
-    "durationMs": 16,
-    "status": "ok",
-    "attributes": {
-     "mcp.method.name": "tools/call",
-     "server.address": "127.0.0.1",
-     "server.port": 18080,
-     "network.transport": "tcp",
-     "gen_ai.tool.name": "list_deployments",
-     "gen_ai.operation.name": "execute_tool",
-     "http.response.status_code": 200
-    }
-   },
-   {
-    "spanId": "bc8027f474c2301c",
-    "parentId": "d4a1366fada611ba",
+    "spanId": "44cd670ed3a24684",
+    "parentId": "6f42da8cf91253b5",
     "name": "tools/call list_deployments",
     "service": "inspector-mcp-server",
     "kind": "server",
-    "startMs": 1666,
-    "durationMs": 13.1,
+    "startMs": 1756,
+    "durationMs": 12.6,
     "status": "ok",
     "attributes": {
      "mcp.method.name": "tools/call",
@@ -454,17 +379,17 @@
      "gen_ai.tool.name": "list_deployments",
      "gen_ai.operation.name": "execute_tool",
      "jsonrpc.request.id": "2",
-     "demo.downstream_ms": 9
+     "demo.downstream_ms": 10
     }
    },
    {
-    "spanId": "53234f36ac371f17",
-    "parentId": "bc8027f474c2301c",
+    "spanId": "0fd5633189e212ab",
+    "parentId": "44cd670ed3a24684",
     "name": "GET /apis/apps/v1/namespaces/{ns}/deployments",
     "service": "inspector-mcp-server",
     "kind": "client",
-    "startMs": 1669,
-    "durationMs": 8.6,
+    "startMs": 1758,
+    "durationMs": 9.9,
     "status": "ok",
     "attributes": {
      "http.request.method": "GET",
@@ -474,32 +399,32 @@
     }
    },
    {
-    "spanId": "1204b0d6ba33da0b",
-    "parentId": "470f80521da34d1a",
-    "name": "tools/call list_pods",
+    "spanId": "6f42da8cf91253b5",
+    "parentId": "e04b36ecc35f9144",
+    "name": "tools/call list_deployments",
     "service": "agent-inspector-runtime",
     "kind": "client",
-    "startMs": 1865,
-    "durationMs": 8.3,
+    "startMs": 1758,
+    "durationMs": 16.1,
     "status": "ok",
     "attributes": {
      "mcp.method.name": "tools/call",
      "server.address": "127.0.0.1",
      "server.port": 18080,
      "network.transport": "tcp",
-     "gen_ai.tool.name": "list_pods",
+     "gen_ai.tool.name": "list_deployments",
      "gen_ai.operation.name": "execute_tool",
      "http.response.status_code": 200
     }
    },
    {
-    "spanId": "5d40e344c6ff586f",
-    "parentId": "1204b0d6ba33da0b",
+    "spanId": "85cf0807642438d0",
+    "parentId": "f01d48ccce3b078e",
     "name": "tools/call list_pods",
     "service": "inspector-mcp-server",
     "kind": "server",
-    "startMs": 1867,
-    "durationMs": 5.8,
+    "startMs": 2057,
+    "durationMs": 5.3,
     "status": "ok",
     "attributes": {
      "mcp.method.name": "tools/call",
@@ -513,12 +438,12 @@
     }
    },
    {
-    "spanId": "ea0ffce30bf8a84e",
-    "parentId": "5d40e344c6ff586f",
+    "spanId": "6f97171c18367827",
+    "parentId": "85cf0807642438d0",
     "name": "GET /api/v1/namespaces/{ns}/pods",
     "service": "inspector-mcp-server",
     "kind": "client",
-    "startMs": 1868,
+    "startMs": 2058,
     "durationMs": 3.8,
     "status": "ok",
     "attributes": {
@@ -529,33 +454,32 @@
     }
    },
    {
-    "spanId": "f6d570bd4a7a760d",
-    "parentId": "470f80521da34d1a",
-    "name": "tools/call query_prometheus",
+    "spanId": "f01d48ccce3b078e",
+    "parentId": "e04b36ecc35f9144",
+    "name": "tools/call list_pods",
     "service": "agent-inspector-runtime",
     "kind": "client",
-    "startMs": 2314,
-    "durationMs": 5031.9,
+    "startMs": 2059,
+    "durationMs": 8.4,
     "status": "ok",
     "attributes": {
      "mcp.method.name": "tools/call",
      "server.address": "127.0.0.1",
      "server.port": 18080,
      "network.transport": "tcp",
-     "gen_ai.tool.name": "query_prometheus",
+     "gen_ai.tool.name": "list_pods",
      "gen_ai.operation.name": "execute_tool",
-     "http.response.status_code": 200,
-     "demo.injected_delay_ms": 5000
+     "http.response.status_code": 200
     }
    },
    {
-    "spanId": "9f8ff4fc49f009bb",
-    "parentId": "f6d570bd4a7a760d",
+    "spanId": "aed6e5b2f7a18a82",
+    "parentId": "6ae07aa9fcb806b0",
     "name": "tools/call query_prometheus",
     "service": "inspector-mcp-server",
     "kind": "server",
-    "startMs": 2315,
-    "durationMs": 5024,
+    "startMs": 2393,
+    "durationMs": 5009.6,
     "status": "ok",
     "attributes": {
      "mcp.method.name": "tools/call",
@@ -565,18 +489,18 @@
      "gen_ai.tool.name": "query_prometheus",
      "gen_ai.operation.name": "execute_tool",
      "jsonrpc.request.id": "4",
-     "demo.downstream_ms": 14,
+     "demo.downstream_ms": 6,
      "demo.injected_delay_ms": 5000
     }
    },
    {
-    "spanId": "4f05dfe764e87cc3",
-    "parentId": "470f80521da34d1a",
+    "spanId": "6ae07aa9fcb806b0",
+    "parentId": "e04b36ecc35f9144",
     "name": "tools/call query_prometheus",
     "service": "agent-inspector-runtime",
     "kind": "client",
-    "startMs": 2928,
-    "durationMs": 5013.9,
+    "startMs": 2394,
+    "durationMs": 5014.5,
     "status": "ok",
     "attributes": {
      "mcp.method.name": "tools/call",
@@ -590,13 +514,13 @@
     }
    },
    {
-    "spanId": "ef4b4272b7f01022",
-    "parentId": "4f05dfe764e87cc3",
+    "spanId": "6740a27cce3b3cbd",
+    "parentId": "a271f6682fe3ece2",
     "name": "tools/call query_prometheus",
     "service": "inspector-mcp-server",
     "kind": "server",
-    "startMs": 2930,
-    "durationMs": 5010.1,
+    "startMs": 2892,
+    "durationMs": 5004.1,
     "status": "ok",
     "attributes": {
      "mcp.method.name": "tools/call",
@@ -606,18 +530,18 @@
      "gen_ai.tool.name": "query_prometheus",
      "gen_ai.operation.name": "execute_tool",
      "jsonrpc.request.id": "5",
-     "demo.downstream_ms": 6,
+     "demo.downstream_ms": 2,
      "demo.injected_delay_ms": 5000
     }
    },
    {
-    "spanId": "ba8f5b22b982a6cf",
-    "parentId": "470f80521da34d1a",
+    "spanId": "a271f6682fe3ece2",
+    "parentId": "e04b36ecc35f9144",
     "name": "tools/call query_prometheus",
     "service": "agent-inspector-runtime",
     "kind": "client",
-    "startMs": 3130,
-    "durationMs": 5009.8,
+    "startMs": 2894,
+    "durationMs": 5008.7,
     "status": "ok",
     "attributes": {
      "mcp.method.name": "tools/call",
@@ -631,13 +555,13 @@
     }
    },
    {
-    "spanId": "179ee89ebac90835",
-    "parentId": "ba8f5b22b982a6cf",
+    "spanId": "435383d427e2af55",
+    "parentId": "77b7c1f48cba1fa9",
     "name": "tools/call query_prometheus",
     "service": "inspector-mcp-server",
     "kind": "server",
-    "startMs": 3133,
-    "durationMs": 5005.4,
+    "startMs": 3124,
+    "durationMs": 5006,
     "status": "ok",
     "attributes": {
      "mcp.method.name": "tools/call",
@@ -652,13 +576,33 @@
     }
    },
    {
-    "spanId": "f679eab658d4fc28",
-    "parentId": "9f8ff4fc49f009bb",
+    "spanId": "77b7c1f48cba1fa9",
+    "parentId": "e04b36ecc35f9144",
+    "name": "tools/call query_prometheus",
+    "service": "agent-inspector-runtime",
+    "kind": "client",
+    "startMs": 3126,
+    "durationMs": 5010.4,
+    "status": "ok",
+    "attributes": {
+     "mcp.method.name": "tools/call",
+     "server.address": "127.0.0.1",
+     "server.port": 18080,
+     "network.transport": "tcp",
+     "gen_ai.tool.name": "query_prometheus",
+     "gen_ai.operation.name": "execute_tool",
+     "http.response.status_code": 200,
+     "demo.injected_delay_ms": 5000
+    }
+   },
+   {
+    "spanId": "7e5a6035d10aef11",
+    "parentId": "aed6e5b2f7a18a82",
     "name": "GET /api/v1/query",
     "service": "inspector-mcp-server",
     "kind": "client",
-    "startMs": 7320,
-    "durationMs": 14.4,
+    "startMs": 7396,
+    "durationMs": 6.2,
     "status": "ok",
     "attributes": {
      "http.request.method": "GET",
@@ -669,30 +613,30 @@
     }
    },
    {
-    "spanId": "68094d8d64cf40a8",
-    "parentId": "ef4b4272b7f01022",
+    "spanId": "3a5ad92a9f9a72e9",
+    "parentId": "6740a27cce3b3cbd",
     "name": "GET /api/v1/query",
     "service": "inspector-mcp-server",
     "kind": "client",
-    "startMs": 7933,
-    "durationMs": 5.6,
+    "startMs": 7894,
+    "durationMs": 1.8,
     "status": "ok",
     "attributes": {
      "http.request.method": "GET",
      "server.address": "prometheus.observability",
      "peer.service": "prometheus",
      "db.system.name": "prometheus",
-     "db.query.text": "sum by (pod) (rate(container_cpu_cfs_throttled_periods_total{namespace=\"shop\"}[2m])) / sum by (pod) (rate(container_cpu_cfs_periods_total{namespace=\"shop\"}[2m]))"
+     "db.query.text": "rate(container_cpu_cfs_throttled_periods_total{namespace=\"shop\"}[2m]) / rate(container_cpu_cfs_periods_total{namespace=\"shop\"}[2m])"
     }
    },
    {
-    "spanId": "d78211b69fb5da59",
-    "parentId": "179ee89ebac90835",
+    "spanId": "f976c6b9f95fd73f",
+    "parentId": "435383d427e2af55",
     "name": "GET /api/v1/query",
     "service": "inspector-mcp-server",
     "kind": "client",
-    "startMs": 8135,
-    "durationMs": 2.6,
+    "startMs": 8127,
+    "durationMs": 2.9,
     "status": "ok",
     "attributes": {
      "http.request.method": "GET",
@@ -703,20 +647,20 @@
     }
    },
    {
-    "spanId": "66960b1a35e6b555",
-    "parentId": "470f80521da34d1a",
+    "spanId": "07957c04f163e533",
+    "parentId": "e04b36ecc35f9144",
     "name": "chat claude-sonnet-5-5",
     "service": "agent-inspector-runtime",
     "kind": "client",
-    "startMs": 8139.7,
-    "durationMs": 3747.8,
+    "startMs": 8136.4,
+    "durationMs": 4140.2,
     "status": "ok",
     "attributes": {
      "gen_ai.operation.name": "chat",
      "gen_ai.provider.name": "anthropic",
      "gen_ai.request.model": "claude-sonnet-5-5",
-     "gen_ai.usage.input_tokens": 4576,
-     "gen_ai.usage.output_tokens": 430,
+     "gen_ai.usage.input_tokens": 4800,
+     "gen_ai.usage.output_tokens": 423,
      "gen_ai.usage.cache_read.input_tokens": 2491,
      "demo.turn": 2,
      "demo.timing_source": "Claude Code stream events (request sent -> message_stop), measured on the client"
@@ -724,18 +668,18 @@
    }
   ],
   "totals": {
-   "e2eMs": 12448,
-   "modelMs": 6610,
+   "e2eMs": 12821,
+   "modelMs": 7091,
    "toolMs": 5007,
-   "toolBusyMs": 5851,
-   "otherMs": 831,
+   "toolBusyMs": 5767,
+   "otherMs": 723,
    "modelRequests": 2,
-   "inputTokens": 7069,
-   "outputTokens": 864,
+   "inputTokens": 7293,
+   "outputTokens": 840,
    "cachedInputTokens": 4611,
    "toolCalls": 5,
    "injectedDelayMs": 15000,
-   "intermediateBytesToModel": 3494
+   "intermediateBytesToModel": 4059
   }
  }
 }
