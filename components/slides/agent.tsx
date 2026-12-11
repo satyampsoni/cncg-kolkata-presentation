@@ -4,15 +4,15 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Check, Play, RotateCcw } from "lucide-react";
 import { fmtInt, fmtMs, useTimeline } from "./hooks";
 import { RUNNING_QUESTION } from "../../lib/slides";
+import demoData from "../../lib/demo-data.json";
 
 /* Slide 7: think / act alternation */
 const followSteps = [
-  { lane: "think", title: "Plan", detail: "What do I need to know?" },
   { lane: "act", title: "Discover tools", detail: "tools/list → 5 read-only tools" },
+  { lane: "think", title: "Plan", detail: "Request 1 → 5 tool calls at once" },
   { lane: "act", title: "Inspect workloads", detail: "list_deployments · list_pods" },
-  { lane: "act", title: "Query Prometheus", detail: "p95 latency · CPU throttling" },
-  { lane: "act", title: "Retrieve logs", detail: "get_pod_logs checkout · slow requests" },
-  { lane: "think", title: "Correlate", detail: "throttled 98% at a 100m limit" },
+  { lane: "act", title: "Query Prometheus", detail: "p95 latency · CPU throttling · event loop" },
+  { lane: "think", title: "Correlate", detail: "Request 2: throttled ~100% at a 100m limit" },
   { lane: "think", title: "Diagnose", detail: "CPU limit starves checkout" },
 ];
 export function FollowSlide() {
@@ -357,94 +357,70 @@ function useKeys(n: number, pick: (i: number) => void, reveal: () => void) {
   }, [n]);
 }
 
-/* Slide 11: through the model vs. programmable execution */
-const PODS = 12;
-const BASE = 3000; // system prompt + tool definitions + question (illustrative)
-const PER_RESULT = 1500; // tokens of one raw pod inspection result (illustrative)
-export function CodeModeSlide() {
-  const [tick, setTick] = useState(0);
-  const [run, setRun] = useState(0);
-  useEffect(() => {
-    setTick(0);
-    const id = setInterval(() => setTick((t) => (t >= PODS + 2 ? t : t + 1)), 420);
-    return () => clearInterval(id);
-  }, [run]);
-  // Left: one pod per model turn (sequential tool calling)
-  const leftCalls = Math.min(tick, PODS);
-  const leftRequests = Math.min(tick + 1, PODS + 1);
-  let leftTokens = 0;
-  for (let k = 0; k < leftRequests; k++) leftTokens += BASE + k * (PER_RESULT + 60);
-  // Right: one script, loop in sandbox, summary back
-  const rightCalls = Math.min(Math.max(tick - 1, 0), PODS);
-  const rightDone = tick >= PODS + 1;
-  const rightRequests = rightDone ? 2 : 1;
-  const rightTokens = BASE + 400 + (rightDone ? BASE + 400 + 350 + 300 : 0);
+/* Slide 11: every action comes back as tokens (measured, recorded run A) */
+type Turn = { turn: number; durationMs: number; usage?: { inputTokens: number; outputTokens: number; cachedInputTokens: number } };
+type ToolSummary = { name: string; durationMs: number; resultBytes?: number };
+export function ContextSlide() {
+  const run = (demoData.runs as unknown as Record<string, { recordedAt: string; model: string; modelTurns: Turn[]; toolCalls: ToolSummary[] } | undefined>).normal;
+  const [k, setK] = useState(0);
+  const turns = run?.modelTurns ?? [];
+  const t1 = turns[0]?.usage, t2 = turns[1]?.usage;
+  if (!run || !t1 || !t2) return <p className="lede">No recorded run yet. Run npm run record.</p>;
+  const tools = run.toolCalls;
+  const bytes = tools.reduce((a, x) => a + (x.resultBytes ?? 0), 0);
+  const grew = t2.inputTokens - t1.inputTokens;
+  const max = t2.inputTokens;
+  const day = new Date(run.recordedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  const bar = (w: number, d: number) => ({ initial: { width: 0 }, animate: { width: (w / max) * 100 + "%" }, transition: { duration: 0.7, delay: d } });
   return (
-    <>
-      <p className="lede">Inspect 12 checkout pods: should every intermediate result pass through the model?</p>
-      <div className="cm-compare">
-        <div className="cm-panel">
-          <span className="panel-label">Traditional tool calling</span>
-          <div className="cm-diagram">
-            <div className="cm-model gpu">Model</div>
-            <div className="cm-pods">
-              {Array.from({ length: PODS }, (_, i) => (
-                <motion.span key={i} className={"cm-pod" + (i < leftCalls ? " done back" : "")} animate={{ opacity: i < leftCalls ? 1 : 0.25 }}>
-                  pod {i + 1}
-                </motion.span>
-              ))}
-            </div>
-            <div className="cm-note">every raw result → model context</div>
+    <div className="ctx" key={k}>
+      <p className="lede">The model never runs a tool. It asks for one, and the result comes back as more input.</p>
+      <div className="ctx-loop">
+        <motion.div className="ctx-step think" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
+          <span>Model request 1</span>
+          <b>{fmtInt(t1.inputTokens)} tokens in</b>
+          <em>{fmtInt(t1.outputTokens)} out: “call {tools.length} tools”</em>
+        </motion.div>
+        <motion.i className="ctx-arrow" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 }} />
+        <motion.div className="ctx-step act" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }}>
+          <span>{tools.length} MCP tool calls</span>
+          <b>{(bytes / 1024).toFixed(1)} KB of results</b>
+          <em>{Array.from(new Set(tools.map((x) => x.name))).join(", ")}</em>
+        </motion.div>
+        <motion.i className="ctx-arrow" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.8 }} />
+        <motion.div className="ctx-step think" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.9 }}>
+          <span>Model request 2</span>
+          <b>{fmtInt(t2.inputTokens)} tokens in</b>
+          <em>{fmtInt(t2.outputTokens)} out: the diagnosis</em>
+        </motion.div>
+      </div>
+      <div className="ctx-bars">
+        <span className="panel-label">What the model had to read, per request</span>
+        <div className="ctx-row">
+          <label>Request 1</label>
+          <div className="ctx-track">
+            <motion.i className="prefix" {...bar(t1.inputTokens, 1.1)}><span>system prompt · tool definitions · question</span></motion.i>
           </div>
-          <dl className="cm-stats">
-            <div><dt>Model requests</dt><dd>{leftRequests}</dd></div>
-            <div><dt>MCP tool invocations</dt><dd>{leftCalls}</dd></div>
-            <div><dt>Raw results sent to model</dt><dd>{leftCalls}</dd></div>
-            <div className="big"><dt>Input tokens (cumulative)</dt><dd>{fmtInt(leftTokens)}</dd></div>
-          </dl>
+          <b>{fmtInt(t1.inputTokens)}</b>
         </div>
-        <div className="cm-panel code">
-          <span className="panel-label">Programmable execution (Code Mode)</span>
-          <div className="cm-diagram">
-            <div className="cm-model gpu">Model</div>
-            <pre className="cm-script">{`const pods = await k8s.listPods({ namespace: "shop" });
-const slow = [];
-for (const p of pods) {
-  const logs = await k8s.getPodLogs({ pod: p.name, contains: "slow" });
-  if (logs.matched > 0) slow.push({ pod: p.name, n: logs.matched });
-}
-return slow;   // only this goes back`}</pre>
-            <div className="cm-sandbox">
-              <span>sandbox · CPU</span>
-              <div className="cm-pods small">
-                {Array.from({ length: PODS }, (_, i) => (
-                  <motion.span key={i} className={"cm-pod" + (i < rightCalls ? " done" : "")} animate={{ opacity: i < rightCalls ? 1 : 0.25 }} />
-                ))}
-              </div>
-            </div>
+        <div className="ctx-row">
+          <label>Request 2</label>
+          <div className="ctx-track">
+            <motion.i className="prefix" {...bar(t1.inputTokens, 1.4)}><span>the same again</span></motion.i>
+            <motion.i className="added" {...bar(grew, 1.9)}><span>+{fmtInt(grew)}: tool calls and their results</span></motion.i>
           </div>
-          <dl className="cm-stats">
-            <div><dt>Model requests</dt><dd>{rightRequests}</dd></div>
-            <div><dt>MCP tool invocations</dt><dd>{rightCalls}</dd></div>
-            <div><dt>Raw results sent to model</dt><dd>{rightDone ? "1 summary" : "0"}</dd></div>
-            <div className="big"><dt>Input tokens (cumulative)</dt><dd>{fmtInt(rightTokens)}</dd></div>
-          </dl>
+          <b>{fmtInt(t2.inputTokens)}</b>
         </div>
       </div>
-      <div className="cm-bottom">
-        <div className="cm-principle">
-          <b>The principle</b> Filtering, loops and aggregation are CPU work. Run them next to the tools, and send the model only what it needs to reason about.
-        </div>
-        <div className="cm-caveat">
-          <b>Not a free lunch</b> One extra generation step, a sandbox to secure and operate, and no gain when the task is a single call. Fewer tokens ≠ always lower latency.
-        </div>
+      <div className="ctx-points">
+        <div><b>The context grows with every action</b>Each result is read again on every later request in the conversation.</div>
+        <div><b>Caching helps, but doesn’t make it free</b>{fmtInt(t2.cachedInputTokens)} of request 2’s tokens came from the prompt cache. The rest had to be processed before the first output token.</div>
+        <div><b>Small tool results are a performance feature</b>The demo’s MCP server trims every result to compact JSON on purpose.</div>
       </div>
       <div className="play-row">
-        <button className="subtle-button" onClick={() => setRun((r) => r + 1)}>
-          <Play size={17} /> Play again
-        </button>
-        <span>Illustrative token estimates: 3,000-token base context, 1,500 tokens per raw pod result, one tool call per turn.</span>
+        <button className="subtle-button" onClick={() => setK((x) => x + 1)}><Play size={17} /> Play again</button>
+        <span>Measured: recorded run A, {day}, {run.model} via the Claude Code CLI. Token counts as reported by the API.</span>
       </div>
-    </>
+    </div>
   );
 }

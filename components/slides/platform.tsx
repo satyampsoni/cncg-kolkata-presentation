@@ -13,7 +13,7 @@ const comps: Comp[] = [
   { id: "model", label: "Inference server", sub: "vLLM · model weights", x: 42, y: 8, kind: "gpu", role: "Serves the language model: prefill and decode, batching, KV cache.", fails: "Queueing under load, out of KV-cache memory, preemption.", uses: "GPUs, GPU memory (weights + KV cache).", scales: "Waiting requests / KV-cache usage" },
   { id: "mcp1", label: "MCP: Kubernetes", sub: "read-only tools", x: 42, y: 50, kind: "cpu", role: "Translates tool calls into Kubernetes API reads.", fails: "Slow API server, RBAC denials, oversized results.", uses: "CPU, memory, connections.", scales: "Tool calls per second" },
   { id: "mcp2", label: "MCP: Prometheus", sub: "PromQL tool", x: 42, y: 74, kind: "cpu", role: "Runs PromQL queries and trims the series for the model.", fails: "Expensive queries, timeouts.", uses: "CPU, memory.", scales: "Tool calls per second" },
-  { id: "workers", label: "Execution workers", sub: "sandboxed scripts", x: 42, y: 30, kind: "cpu", role: "Run model-generated code (Code Mode) in isolation, close to the tools.", fails: "Runaway scripts, budget exhaustion, sandbox escapes if weak.", uses: "CPU, memory, strict time limits.", scales: "Scripts per second" },
+  { id: "workers", label: "Execution workers", sub: "sandboxed jobs", x: 42, y: 30, kind: "cpu", role: "Run the commands and jobs an agent asks for, in isolation, close to the tools.", fails: "Runaway jobs, exhausted quotas, sandbox escapes if weak.", uses: "CPU, memory, strict time limits.", scales: "Jobs per second" },
   { id: "k8s", label: "Kubernetes API", sub: "external system", x: 66, y: 50, kind: "ext", role: "The system of record the agent is investigating.", fails: "Rate limiting (API Priority and Fairness), latency spikes.", uses: "Not yours to scale freely.", scales: "Shared, protected by fairness" },
   { id: "prom", label: "Prometheus", sub: "metrics database", x: 66, y: 74, kind: "ext", role: "Time-series database the PromQL tool queries.", fails: "Heavy queries, high cardinality.", uses: "CPU, memory, disk.", scales: "Query load" },
   { id: "apis", label: "External APIs", sub: "SaaS · tickets · chat", x: 66, y: 22, kind: "ext", role: "Third-party systems some tools call.", fails: "Rate limits (429), outages, auth expiry.", uses: "Quota, not CPU.", scales: "Not at all. You get a quota." },
@@ -163,7 +163,7 @@ export function KubernetesSlide() {
                 <dd>cpu 500m · sessions</dd>
               </div>
               <div className="workload small">
-                <header><strong>script-workers</strong></header>
+                <header><strong>exec-workers</strong></header>
                 <Pods n={2} max={3} kind="cpu" />
                 <dd>cpu 1 · strict timeouts</dd>
               </div>

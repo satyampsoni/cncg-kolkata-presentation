@@ -8,7 +8,7 @@ import { fmtInt, fmtMs, useTimeline } from "./hooks";
 
 type Totals = { e2eMs: number; modelMs: number; toolMs: number; toolBusyMs?: number; otherMs: number; modelRequests: number; inputTokens: number; outputTokens: number; toolCalls: number; injectedDelayMs: number };
 type RunSummary = { id: string; recordedAt: string; model: string; totals: Totals; faultDelayMs: number; toolCalls: { name: string; durationMs: number; injectedDelayMs: number }[] } | undefined;
-const runs = data.runs as unknown as Record<"normal" | "degraded" | "code", RunSummary>;
+const runs = data.runs as unknown as Record<"normal" | "degraded", RunSummary>;
 const day = (iso?: string) => (iso ? new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "");
 
 /* Slide 15: a real trace */
@@ -54,11 +54,10 @@ export function OtelSlide() {
 
 /* Slide 16: demo handoff with recorded results */
 export function DemoSlide() {
-  const a = runs.normal, b = runs.degraded, c = runs.code;
+  const a = runs.normal, b = runs.degraded;
   const exps = [
     { key: "A", title: "Normal execution", run: a, note: "All MCP tools healthy" },
     { key: "B", title: "Degraded MCP", run: b, note: b ? "+" + fmtInt(b.faultDelayMs) + " ms injected into query_prometheus" : "" },
-    { key: "C", title: "Code Mode (optional)", run: c, note: "One script, tools run next to the data" },
   ];
   const maxE2E = Math.max(...exps.map((e) => e.run?.totals.e2eMs || 0), 1);
   return (
