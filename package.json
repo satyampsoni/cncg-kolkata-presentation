@@ -1,0 +1,40 @@
+{
+  "name": "secret-life-of-an-agent",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "build:inspector": "npm run build --workspace @talk/agent-inspector",
+    "inspector": "npm run build:inspector && npm run start --workspace @talk/agent-inspector",
+    "record": "npm run build:inspector && npm run record --workspace @talk/agent-inspector --",
+    "test": "node --test scripts/*.test.mjs && npm run build:inspector && npm test --workspace @talk/agent-inspector",
+    "cluster:up": "bash k8s/setup.sh",
+    "cluster:down": "kind delete cluster --name agent-inspector"
+  },
+  "dependencies": {
+    "@fontsource/inter": "^5.3.0",
+    "@fontsource/jetbrains-mono": "^5.2.0",
+    "framer-motion": "^12.43.0",
+    "lucide-react": "^0.468.0",
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3"
+  },
+  "workspaces": [
+    "agent-inspector"
+  ],
+  "engines": {
+    "node": ">=22"
+  }
+}
