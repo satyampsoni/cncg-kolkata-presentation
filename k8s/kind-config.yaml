@@ -1,0 +1,14 @@
+# kind cluster for the Agent Inspector demo.
+# Host ports are fixed so the local agent runtime and the browser can reach
+# the MCP server, Prometheus, Grafana and Tempo without kubectl port-forward.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: agent-inspector
+nodes:
+  - role: control-plane
+    extraPortMappings:
+      - { containerPort: 30080, hostPort: 18080, listenAddress: "127.0.0.1" } # MCP server (Streamable HTTP)
+      - { containerPort: 30090, hostPort: 19090, listenAddress: "127.0.0.1" } # Prometheus
+      - { containerPort: 30300, hostPort: 13000, listenAddress: "127.0.0.1" } # Grafana
+      - { containerPort: 30318, hostPort: 14318, listenAddress: "127.0.0.1" } # Tempo OTLP/HTTP
+      - { containerPort: 30200, hostPort: 13200, listenAddress: "127.0.0.1" } # Tempo query API

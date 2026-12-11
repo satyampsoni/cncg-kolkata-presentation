@@ -1,0 +1,74 @@
+# The Agent Inspector MCP server: an infrastructure workload like any other.
+# Least privilege: a ServiceAccount that can only READ a handful of resources in "shop".
+apiVersion: v1
+kind: ServiceAccount
+metadata: { name: inspector-mcp, namespace: agent-system }
+automountServiceAccountToken: true
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata: { name: inspector-readonly }
+rules:
+  - apiGroups: [""]
+    resources: [pods, pods/log, events, services]
+    verbs: [get, list, watch]
+  - apiGroups: [apps]
+    resources: [deployments, replicasets]
+    verbs: [get, list, watch]
+  # No secrets, no configmaps, no exec, no write verbs.
+---
+# Bound with a RoleBinding (not a ClusterRoleBinding): permissions apply only inside "shop".
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: { name: inspector-readonly, namespace: shop }
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: inspector-readonly }
+subjects: [{ kind: ServiceAccount, name: inspector-mcp, namespace: agent-system }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: inspector-mcp
+  namespace: agent-system
+  labels: { app: inspector-mcp }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: inspector-mcp } }
+  template:
+    metadata:
+      labels: { app: inspector-mcp }
+      annotations: { prometheus.io/scrape: "true", prometheus.io/port: "8080" }
+    spec:
+      serviceAccountName: inspector-mcp
+      securityContext: { runAsNonRoot: true, runAsUser: 1000, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: mcp
+          image: inspector-mcp:dev
+          imagePullPolicy: IfNotPresent
+          ports: [{ containerPort: 8080, name: http }]
+          env:
+            - { name: PORT, value: "8080" }
+            - { name: ALLOWED_NAMESPACES, value: shop }
+            - { name: PROMETHEUS_URL, value: "http://prometheus.observability:9090" }
+            - { name: OTEL_EXPORTER_OTLP_ENDPOINT, value: "http://tempo.observability:4318" }
+            - { name: NODE_EXTRA_CA_CERTS, value: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt }
+            # Experiment B only. Honoured only for tool calls that carry the
+            # x-inspector-fault-delay-ms header, capped at 15s, recorded on the span.
+            - { name: FAULT_INJECTION_ENABLED, value: "true" }
+            - name: POD_NAME
+              valueFrom: { fieldRef: { fieldPath: metadata.name } }
+            - name: POD_NAMESPACE
+              valueFrom: { fieldRef: { fieldPath: metadata.namespace } }
+          resources:
+            requests: { cpu: 100m, memory: 96Mi }
+            limits: { cpu: "1", memory: 256Mi }
+          readinessProbe: { httpGet: { path: /healthz, port: 8080 }, periodSeconds: 5 }
+          livenessProbe: { httpGet: { path: /healthz, port: 8080 }, periodSeconds: 10 }
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: inspector-mcp, namespace: agent-system }
+spec:
+  type: NodePort # reachable from the laptop at 127.0.0.1:18080 via kind's port mapping
+  selector: { app: inspector-mcp }
+  ports: [{ name: http, port: 8080, targetPort: 8080, nodePort: 30080 }]
