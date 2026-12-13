@@ -2,7 +2,7 @@
 
 An interactive technical talk (25–30 minutes, CNCG Kolkata) and a live demo, **Agent Inspector**, that shows what one AI-agent request really does: model inference on GPUs, MCP tool calls on CPUs, Kubernetes, Prometheus and OpenTelemetry, all in one trace.
 
-- **Deck:** 20 slides in Next.js on a fixed 1600×900 canvas. Keyboard driven, with a presenter window, speaker notes, a timer, polls, a quiz and simulators.
+- **Deck:** 19 slides in Next.js on a fixed 1600×900 canvas. Keyboard driven, with a presenter window, speaker notes, a timer, polls, a quiz and simulators.
 - **Agent Inspector** (`/inspector`): a chat panel next to a real-time execution dashboard. **Live** runs against a local kind cluster; **Replay** plays genuine recorded runs, so the hosted deck works without the cluster.
 - **Demo backend** (`agent-inspector/`): a read-only Kubernetes troubleshooting agent, its MCP server (official TypeScript SDK) and its OpenTelemetry instrumentation.
 
@@ -11,7 +11,7 @@ cncg-kolkata-presentation/
 ├─ app/                      Next.js app: deck (/), Agent Inspector (/inspector), API (/api/inspector/*)
 ├─ components/               slides, presenter shell, trace waterfall, inspector UI
 ├─ lib/slides.ts             slide list, durations and full speaker notes with sources
-├─ lib/demo-data.json        numbers and trace shown on slides 15 and 16 (generated from recordings)
+├─ lib/demo-data.json        numbers and trace shown on slide 14 and in Agent Inspector (generated from recordings)
 ├─ agent-inspector/          agent runtime + MCP server (separate package, never deployed to Vercel)
 │  ├─ src/mcp/               MCP server, read-only tools, fault injection
 │  ├─ src/runtime/           agent runtime, model providers, MCP proxy, Tempo/Prometheus readers
@@ -163,7 +163,7 @@ Set in `.env.local` (read by the runtime and `npm run record`):
 
 ```bash
 npm run record -- normal degraded        # genuine runs into agent-inspector/recordings/
-node scripts/sync-recordings.mjs         # refresh lib/demo-data.json (slides 15 and 16)
+node scripts/sync-recordings.mjs         # refresh lib/demo-data.json (slide 14 and Agent Inspector)
 ```
 
 `sync-recordings` uses the runs listed in `agent-inspector/recordings/pinned.json` and otherwise falls back to the newest run per experiment. **Update `pinned.json`, the demo notes in `lib/slides.ts` and `script.md` together**, because the notes quote the pinned numbers. Live runs from the Inspector are saved too. Older runs can be moved to `recordings/archive/`, which is git-ignored.

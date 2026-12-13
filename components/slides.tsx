@@ -1,11 +1,11 @@
 "use client";
 import { HandsPoll } from "./interactive";
-import { ClosingSlide, TitleSlide } from "./slides/opening";
+import { ClosingSlide, ThanksSlide, TitleSlide } from "./slides/opening";
 import { AgentsSlide, InferenceSlide } from "./slides/inference";
 import { McpCallSlide, McpSlide } from "./slides/mcp";
 import { AmdahlSlide, ContextSlide, FollowSlide, GpuCpuSlide, SimulatorSlide } from "./slides/agent";
-import { DistributedSlide, KubernetesSlide, McpScaleSlide } from "./slides/platform";
-import { DemoSlide, EcosystemsSlide, FutureSlide, MetricsSlide, OtelSlide } from "./slides/observe";
+import { DistributedSlide, KubernetesSlide } from "./slides/platform";
+import { EcosystemsSlide, FutureSlide, MetricsSlide, OtelSlide } from "./slides/observe";
 
 const map: Record<string, () => React.ReactNode> = {
   title: TitleSlide,
@@ -21,13 +21,12 @@ const map: Record<string, () => React.ReactNode> = {
   context: ContextSlide,
   distributed: DistributedSlide,
   kubernetes: KubernetesSlide,
-  "mcp-scale": McpScaleSlide,
   otel: OtelSlide,
-  demo: DemoSlide,
   metrics: MetricsSlide,
   future: FutureSlide,
   ecosystems: EcosystemsSlide,
   closing: ClosingSlide,
+  thanks: ThanksSlide,
 };
 
 export function SlideContent({ id }: { id: string }) {

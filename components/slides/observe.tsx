@@ -11,7 +11,7 @@ type RunSummary = { id: string; recordedAt: string; model: string; totals: Total
 const runs = data.runs as unknown as Record<"normal" | "degraded", RunSummary>;
 const day = (iso?: string) => (iso ? new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "");
 
-/* Slide 15: a real trace */
+/* Slide 14: a real trace */
 export function OtelSlide() {
   const [crit, setCrit] = useState(false);
   const trace = data.trace as unknown as { spans: SpanRow[]; totals: Totals; experiment: string } | null;
@@ -52,68 +52,7 @@ export function OtelSlide() {
   );
 }
 
-/* Slide 16: demo handoff with recorded results */
-export function DemoSlide() {
-  const a = runs.normal, b = runs.degraded;
-  const exps = [
-    { key: "A", title: "Normal execution", run: a, note: "All MCP tools healthy" },
-    { key: "B", title: "Degraded MCP", run: b, note: b ? "+" + fmtInt(b.faultDelayMs) + " ms injected into query_prometheus" : "" },
-  ];
-  const maxE2E = Math.max(...exps.map((e) => e.run?.totals.e2eMs || 0), 1);
-  return (
-    <div className="demo-handoff-agent">
-      <div className="demo-left">
-        <p className="lede">A read-only Kubernetes troubleshooting agent, a real cluster, real traces</p>
-        <button className="primary-button big" onClick={() => window.open("/inspector", "agent-inspector")}>
-          Open Agent Inspector <ArrowRight size={20} />
-        </button>
-        <span className="kbd-hint">or press <kbd>D</kbd></span>
-        <ul className="demo-stack">
-          <li><b>Cluster</b> kind · namespace <code>shop</code>: checkout (CPU limit 100m), payments, load generator</li>
-          <li><b>MCP server</b> official TypeScript SDK · Streamable HTTP · read-only RBAC</li>
-          <li><b>Model</b> Claude Sonnet via the Claude Code CLI (configurable: vLLM or any OpenAI-compatible API)</li>
-          <li><b>Telemetry</b> OpenTelemetry → Tempo · Prometheus · Grafana</li>
-        </ul>
-      </div>
-      <div className="demo-right">
-        <span className="panel-label">Recorded results · {day(a?.recordedAt)}</span>
-        {exps.map((e) => (
-          <div key={e.key} className="exp-row">
-            <div className="exp-title">
-              <b>{e.key}</b>
-              <div>
-                <strong>{e.title}</strong>
-                <span>{e.note}</span>
-              </div>
-            </div>
-            {e.run ? (
-              <>
-                <div className="exp-bar">
-                  <motion.i className="inference" initial={{ width: 0 }} animate={{ width: (e.run.totals.modelMs / maxE2E) * 100 + "%" }} transition={{ duration: 0.6 }} />
-                  <motion.i className="tool" initial={{ width: 0 }} animate={{ width: (e.run.totals.toolMs / maxE2E) * 100 + "%" }} transition={{ duration: 0.6, delay: 0.2 }} />
-                  <motion.i className="network" initial={{ width: 0 }} animate={{ width: (e.run.totals.otherMs / maxE2E) * 100 + "%" }} transition={{ duration: 0.6, delay: 0.3 }} />
-                  <em>{fmtMs(e.run.totals.e2eMs)}</em>
-                </div>
-                <div className="exp-meta">
-                  {e.run.totals.modelRequests} model requests · {e.run.totals.toolCalls} MCP calls · {fmtInt(e.run.totals.inputTokens)} input tokens
-                </div>
-              </>
-            ) : (
-              <div className="exp-meta">Not recorded yet</div>
-            )}
-          </div>
-        ))}
-        <div className="sim-legend">
-          <div><i className="swatch inference" />Model requests (measured API latency)</div>
-          <div><i className="swatch tool" />MCP tools</div>
-          <div><i className="swatch network" />Runtime and protocol</div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/* Slide 17: metrics */
+/* Slide 15: metrics */
 const metricPairs = [
   ["Tokens per second", "Completed tasks per second"],
   ["Inference latency", "End-to-end task latency"],
@@ -168,7 +107,7 @@ export function MetricsSlide() {
   );
 }
 
-/* Slide 18: the future, with honest maturity labels */
+/* Slide 16: the future, with honest maturity labels */
 type Maturity = "Production" | "Emerging" | "Research" | "Future";
 const futures: { title: string; line: string; status: Maturity[]; detail: string; refs: [string, string][] }[] = [
   {
@@ -255,7 +194,7 @@ export function FutureSlide() {
   );
 }
 
-/* Slide 19: two ecosystems, one system */
+/* Slide 17: two ecosystems, one system */
 export function EcosystemsSlide() {
   const [phase] = useTimeline([300, 900, 1600]);
   return (

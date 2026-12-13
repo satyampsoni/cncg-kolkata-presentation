@@ -106,12 +106,28 @@ export function ClosingSlide() {
         <span>One question to take home</span>
         <strong>What part of your agent would you optimize first?</strong>
       </motion.div>
-      <motion.div className="closing-footer" initial={{ opacity: 0 }} animate={{ opacity: phase >= 4 ? 1 : 0 }} transition={{ duration: 0.6, delay: 0.3 }}>
-        <div>
+    </div>
+  );
+}
+
+export function ThanksSlide() {
+  return (
+    <div className="closing-slide thanks">
+      <div>
+        <motion.h1 initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
+          Thank you
+        </motion.h1>
+        <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.6, delay: 0.3 }}>
+          Questions welcome
+        </motion.p>
+        <motion.div className="thanks-who" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.6, delay: 0.5 }}>
           <strong>Satyam Soni</strong>
-          <span>Thank you · Questions welcome</span>
-        </div>
-        <img src="/linkedin-qr.png" alt="QR code to Satyam Soni on LinkedIn" width={112} height={112} />
+          <span>Slides, demo repository and sources shared on LinkedIn</span>
+        </motion.div>
+      </div>
+      <motion.div className="thanks-qr" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.6, delay: 0.4 }}>
+        <img src="/linkedin-qr.png" alt="QR code to Satyam Soni on LinkedIn" width={300} height={300} />
+        <span>Scan to connect</span>
       </motion.div>
     </div>
   );

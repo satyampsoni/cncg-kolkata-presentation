@@ -49,7 +49,7 @@ const SLIDE = {
   gpuCpu: [8, "GPUs think, CPUs act"],
   context: [11, "Every action comes back as tokens"],
   k8s: [13, "Kubernetes enters the picture"],
-  otel: [15, "How do we observe an AI agent?"],
+  otel: [14, "How do we observe an AI agent?"],
 } as const;
 
 /* ── Derive the agent's steps from the event log ── */

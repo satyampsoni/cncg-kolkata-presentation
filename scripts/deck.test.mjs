@@ -7,11 +7,11 @@ import { join } from "node:path";
 const root = process.cwd();
 const read = (p) => readFileSync(join(root, p), "utf8");
 
-test("20 slides, unique ids, every slide mapped to a component", () => {
+test("19 slides, unique ids, every slide mapped to a component", () => {
   const src = read("lib/slides.ts");
   const ids = [...src.matchAll(/^\s{4}id: "([a-z-]+)"/gm)].map((m) => m[1]);
-  assert.equal(ids.length, 20, "slide count");
-  assert.equal(new Set(ids).size, 20, "unique ids");
+  assert.equal(ids.length, 19, "slide count");
+  assert.equal(new Set(ids).size, 19, "unique ids");
   const map = read("components/slides.tsx");
   for (const id of ids) assert.match(map, new RegExp('["\']?' + id + '["\']?\\s*:'), "component for " + id);
 });
@@ -19,11 +19,11 @@ test("20 slides, unique ids, every slide mapped to a component", () => {
 test("talk length is 25 to 30 minutes and every slide has full notes", () => {
   const src = read("lib/slides.ts");
   const durations = [...src.matchAll(/^\s{4}duration: (\d+),/gm)].map((m) => Number(m[1]));
-  assert.equal(durations.length, 20);
+  assert.equal(durations.length, 19);
   const minutes = durations.reduce((a, b) => a + b, 0) / 60;
   assert.ok(minutes >= 25 && minutes <= 30, "total " + minutes.toFixed(1) + " min");
   for (const key of ["concept", "say", "transition"]) {
-    assert.equal([...src.matchAll(new RegExp("^\\s{6}" + key + ": ", "gm"))].length, 20, key + " on every slide");
+    assert.equal([...src.matchAll(new RegExp("^\\s{6}" + key + ": ", "gm"))].length, 19, key + " on every slide");
   }
 });
 

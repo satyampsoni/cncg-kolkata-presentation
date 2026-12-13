@@ -2,15 +2,15 @@
 
 Every claim in the deck is either sourced below, measured in the demo, or labelled **illustrative** on the slide. Sources were checked on **10 December 2026** against official specs, project documentation, GitHub, the arXiv API and publisher pages. Per-slide sources also appear in the speaker notes in the presenter window (press **P** or **N**).
 
-Maturity labels used on slide 18: **Production** (available in projects today), **Emerging** (early releases, evolving standards), **Research** (papers and prototypes) and **Future** (architectural possibility).
+Maturity labels used on slide 16: **Production** (available in projects today), **Emerging** (early releases, evolving standards), **Research** (papers and prototypes) and **Future** (architectural possibility).
 
 ## Measured in this repository
 
 | What | Where | Notes |
 |---|---|---|
-| Experiment A/B totals (slides 15, 16, Agent Inspector) | `agent-inspector/recordings/*.json`, pinned in `recordings/pinned.json` | Genuine runs on 11 Dec 2026, three per experiment, medians pinned: kind cluster, Claude Sonnet via the Claude Code CLI. Model time is client-measured **API latency**, not GPU time. |
+| Experiment A/B totals (slide 14, Agent Inspector) | `agent-inspector/recordings/*.json`, pinned in `recordings/pinned.json` | Genuine runs on 11 Dec 2026, three per experiment, medians pinned: kind cluster, Claude Sonnet via the Claude Code CLI. Model time is client-measured **API latency**, not GPU time. |
 | Token growth between model requests (slide 11) | the pinned run A | Input, cache-read and output tokens per request as reported by the API. |
-| Trace on slide 15 | same recording (Experiment B) | Spans fetched back from Tempo. The 5 s delay is **artificial**, injected by the MCP server and recorded as `demo.injected_delay_ms`. |
+| Trace on slide 14 | same recording (Experiment B) | Spans fetched back from Tempo. The 5 s delay is **artificial**, injected by the MCP server and recorded as `demo.injected_delay_ms`. |
 | Checkout latency and throttling | Prometheus in the demo cluster | Induced on purpose: 100m CPU limit, `k8s/manifests/10-shop.yaml`. Measured checkout p95 ≈ 0.95 s with ~100% of CFS periods throttled; payments p95 ≈ 10 ms. |
 
 Illustrative (not measured) values: token IDs (slide 3), the GPU/CPU timeline proportions (slide 8), the latency simulator (slide 9), the Amdahl example (slide 10), and the capacities in slides 13 and 14. Each is labelled on its slide.
@@ -27,7 +27,7 @@ Illustrative (not measured) values: token IDs (slide 3), the GPU/CPU timeline pr
 - Introducing MCP (Anthropic, 25 Nov 2024). https://www.anthropic.com/news/model-context-protocol
 - TypeScript SDK used in the demo: `@modelcontextprotocol/sdk` 1.32.2 (implements protocol 2025-11-25). https://github.com/modelcontextprotocol/typescript-sdk
 
-## Foundations and project status (slides 18, 19)
+## Foundations and project status (slides 16, 17)
 
 - Linux Foundation forms the Agentic AI Foundation (9 Dec 2025), with MCP, goose and AGENTS.md as founding projects. https://www.linuxfoundation.org/press/linux-foundation-announces-the-formation-of-the-agentic-ai-foundation
 - AAIF projects. https://aaif.io/projects/
@@ -39,7 +39,7 @@ Illustrative (not measured) values: token IDs (slide 3), the GPU/CPU timeline pr
 - vLLM joins the PyTorch Foundation. https://pytorch.org/blog/pytorch-foundation-welcomes-vllm/
 - Gateway API Inference Extension (kubernetes-sigs; InferencePool v1). https://github.com/kubernetes-sigs/gateway-api-inference-extension and https://gateway-api-inference-extension.sigs.k8s.io/
 
-## OpenTelemetry (slides 15, 18)
+## OpenTelemetry (slides 14, 16)
 
 - GenAI semantic conventions (Development status). https://opentelemetry.io/docs/specs/semconv/gen-ai/
 - New home of the GenAI conventions. https://github.com/open-telemetry/semantic-conventions-genai
@@ -67,7 +67,7 @@ Illustrative (not measured) values: token IDs (slide 3), the GPU/CPU timeline pr
 - LMCache. https://github.com/LMCache/LMCache and https://docs.vllm.ai/en/latest/examples/disaggregated/lmcache/
 - NVIDIA Dynamo. https://github.com/ai-dynamo/dynamo
 
-## Research papers (slide 18; status: Research)
+## Research papers (slide 16; status: Research)
 
 | Paper | Venue | Link |
 |---|---|---|
